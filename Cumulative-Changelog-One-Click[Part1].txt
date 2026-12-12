@@ -1,0 +1,1203 @@
+PHREAK-HELPER v94 — UNIVERSAL WINDOWS 11 PC ACCESS
+Date: 2026-11-25
+CUMULATIVE CHANGELOG
+
+1. MODEL-AGNOSTIC ACCESS
+   - Removed G635LW as an eligibility requirement. Any Windows 11 laptop or desktop, make, manufacturer, model, or brand can run the installer with administrator rights.
+   - The internal system check is now named HasG635LWCatalogMatch. It selects the ASUS G635LW catalog only when the detected machine matches; it does not decide whether the installer is allowed to run.
+   - Every other Windows 11 PC follows the universal PnP inventory, hardware-matched OEM/component driver discovery, download reconciliation, associated utility, reporting, and final inventory workflow.
+   - The original G635LW catalog remains available to that matching system as an optional model-specific source.
+
+2. UNIVERSAL MANUFACTURER FALLBACKS
+   - Removed the G635LW-only early exit from official manufacturer fallback and utility discovery.
+   - The universal driver-store route is available to all systems, including the official NVIDIA profile when a matching NVIDIA device is detected and the ASUS catalog does not cover it.
+   - CPU/GPU-specific utility logic remains gated by detected support. ASUS-only packages, including Armoury Crate content, are restricted to ASUS systems.
+   - OEM and component-vendor URLs must come from official sources; the installer does not guess hardware package URLs or use third-party driver mirrors.
+
+3. HARDWARE COMPATIBILITY RULES
+   - PnP hardware IDs and component family determine applicable driver candidates. The detected system OEM chooses the premium/general support route where available.
+   - Model-specific catalogs and OEM utilities are used only when the device or system matches. A device with no safely matched online package remains on its existing/in-box driver and is recorded in the log.
+   - BIOS/UEFI/firmware flashing and automatic overclock, undervolt, voltage, power-limit, or fan-profile changes remain excluded.
+
+4. PRIOR v93 BEHAVIOR RETAINED
+   - Persistent Windows Update suppression and automatic diagnostic reporting remain as documented in the preserved v93 record below.
+   - Reporting remains enabled on each invocation, including when -NoDiagnosticReport is supplied. Reports contain the full log, including the OEM system serial/service tag when detected.
+   - The update lock remains after -Reset and blocks Windows security updates delivered through Windows Update.
+
+5. VALIDATION LIMITATION
+   - Changes were reviewed statically and the delivered package archive is checked against its SHA-256 manifest.
+   - The v94 installer was not run on Windows PowerShell 5.1 or on a target PC. Vendor support pages may require interactive model/service-tag selection, and package availability depends on the detected devices and official-source HTML.
+
+CURRENT FOLLOW-UP — v94 FIRST-RUN LOG REVIEW AND DIAGNOSTIC FIXES
+Date: 2026-11-25
+
+1. TRANSIENT DOWNLOAD RECOVERY
+   - The supplied first-run log recorded a remote connection reset while downloading
+     ASUS Intel Graphic driver 32.0.101.8826. Global reconciliation then failed and
+     exited with code 3; no driver or application installer was started.
+   - Added up to three attempts for transient connection resets/closures, timeouts,
+     temporary service failures, and HTTP 408, 429, 500, 502, 503, or 504 responses.
+     Retries are separated by five seconds. Failed attempts are logged as informational
+     while retrying; the final failure remains a warning.
+   - Existing SHA-256 checks, download ledger, and fail-closed global reconciliation
+     remain in force. Permanent hash/integrity failures are not retried or accepted.
+
+2. DOWNLOAD-ONLY NVIDIA AND ARMOURY CRATE REPORTING
+   - NVIDIA SDK packages are now reported as archived during the global download-only
+     phase. Their installer launch is deferred until the global reconciliation gate
+     passes, preventing the expected download-only result from being logged as a failed
+     installation.
+   - Failure to expose the full Armoury Crate package URL in raw page HTML is now an
+     informational notice because the model-specific ASUS catalog remains a fallback.
+
+3. INTEL IPF CATALOG FALLBACK
+   - Absence of IPF from the primary G635LW catalog is informational when the dedicated
+     compatible-ASUS catalog checkpoint is available. The generic manufacturer-page
+     scraper skips this same G635LW IPF family to avoid duplicate, unproductive lookups.
+   - The supplied log confirms that the compatible ASUS PRIME-Z890-P catalog exposed
+     IPF 26.03.101.171 and that the ASUS-hosted package downloaded with its SHA-256
+     verified. The dedicated checkpoint still blocks XTU if no compatible ASUS package
+     can be found or verified.
+
+4. OFFICIAL SOURCE AND OPTIONAL UTILITY DIAGNOSTICS
+   - A support page that exposes no direct installer link is logged as informational
+     while discovery continues to the next configured official source. No third-party
+     mirror is introduced. An unavailable optional utility link is also informational
+     and the utility is skipped.
+   - HWiNFO stable-page lookup failure is informational while the configured official
+     WinGet fallback is attempted. Failure or absence of that fallback remains a warning.
+     The supplied log shows the WinGet fallback payload downloaded successfully.
+   - The Intel Wireless support page's HTTP 403 remains a warning because that official
+     endpoint denied the request; no unverified mirror or guessed package URL is used.
+
+5. WINDOWS UPDATE AND VALIDATION NOTES
+   - The routine notice that Windows may protect update services/tasks is informational.
+     Actual access-denied results for WaaSMedicSvc and protected Windows Update tasks
+     remain warnings; the log confirms that the update policies and SYSTEM enforcement
+     task were created, while some protected components could not be disabled.
+   - These follow-up changes were reviewed statically. The supplied log predates them;
+     the installer was not rerun afterward, so retry success and Windows PowerShell 5.1
+     runtime behavior remain unverified.
+
+
+CURRENT FOLLOW-UP — v94 POWERSHELL PARSER AND STORE/RESUME HARDENING
+Date: 2026-11-25
+
+1. POWERSHELL 5.1 VARIABLE-DELIMITER CORRECTION
+   - Fixed the reported parser failure at the transient-download retry log message by
+     delimiting the variable as ${maxAttempts} before the following colon.
+   - Retry count, five-second delay, retryable network conditions, SHA-256 validation,
+     and fail-closed download reconciliation are unchanged.
+
+2. STORE COMPANIONS ARE NON-INTERACTIVE AND NON-BLOCKING
+   - Removed the requirement to launch Realtek Audio Control, NVIDIA Control Panel,
+     Intel graphics companion apps, or MyASUS as an interactive settings gate.
+   - The retained Invoke-InteractiveStoreApp function is now a compatibility no-op:
+     it logs that the GUI launch is skipped and returns success. No Store companion
+     process is launched and no indefinite WaitForExit is performed.
+   - MyASUS is now a best-effort optional companion. It receives at most one bounded
+     silent official msstore attempt (90-second timeout); unavailable or unverifiable
+     registration no longer blocks the final ASUS executable stage.
+   - Related Store companions are selected by hardware/catalog relationship, attempted
+     at most once per pass with a 90-second WinGet timeout, and reported as present or
+     optional-deferred. Missing Store apps do not stop driver/OEM utility processing.
+
+3. NVIDIA CONTROL PANEL APPX IDENTITY
+   - Added explicit recognition of the actual NVIDIACorp.NVIDIAControlPanel package
+     name/family identity, in addition to the product ID and display-name patterns.
+   - Expanded the NVIDIA companion applicability pattern to include Control Panel and
+     the NVIDIA package identity. The old interactive launcher that used a narrower
+     graphics/display-only pattern is no longer part of the execution path.
+   - AppX presence is checked first for the current user and then across all users.
+
+4. INTEL GRAPHICS SOFTWARE / STORE SUCCESS VERIFICATION
+   - A WinGet exit code of 0 or 3010 is not treated as proof of AppX registration.
+     The installed package identity is checked separately; an unverified result is
+     logged as an optional deferred Store companion, not a successful installation.
+   - Removed repeated Store source-reset/retry behavior from the related-companion pass.
+     A failed optional Store companion is not retried on every -Resume invocation once
+     its package checkpoint is marked SkippedOptionalStore.
+   - Optional Store package prerequisite failures are skipped without stopping the
+     remaining ASUS package sequence. Store applications remain excluded from ASUS
+     binary SHA-256 checks and are never downloaded as ordinary driver payloads.
+
+5. RESUME / COMPLETION FLOW
+   - Removed Store-deferred early exits from the universal and ASUS companion stages.
+     The official driver, manufacturer driver-store, OEM utility, and final ASUS
+     executable stages continue when a Store app is absent, unavailable, or cannot be
+     verified. Store deferrals are recorded in logs/checkpoint state without being
+     promoted to driver-installation failures.
+   - Optional Store catalog rows marked SkippedOptionalStore are not retried on later
+     -Resume invocations. This prevents repeated Store-link attempts from trapping the
+     run at the same companion app.
+   - Store companion reboot hints are not promoted into mandatory driver/package reboot
+     checkpoints.
+
+6. VALIDATION LIMITATION
+   - Source-level checks were performed on the edited script and the supplied console
+     logs/diagnostic JSON files were reviewed. The logs show repeated exit-code-2 stops
+     at the Store companion gate; the reset diagnostic itself completed with exit code 0.
+   - The revised script has not been executed under native Windows PowerShell 5.1 or on
+     the target laptop in this environment. WinGet/AppX deployment remains dependent on
+     the signed-in Windows user, Store licensing, network access, and Microsoft service
+     availability. The script now treats those optional Store conditions as non-blocking.
+
+================================================================
+PRESERVED CUMULATIVE RECORD — v93 AND EARLIER
+================================================================
+PRESERVED PREVIOUS RELEASE — PHREAK-HELPER v93: OEM DRIVER ROUTING, AMD RYZEN, UPDATE LOCKDOWN, AND AUTOMATIC REPORTING
+Date: 2026-11-25
+
+1. PERSISTENT WINDOWS UPDATE SUPPRESSION
+   - Reapplies Windows Update policies that disable automatic downloads/installs and Windows Update UI access, exclude driver updates, block Windows Update internet locations, and suppress feature upgrades.
+   - Pins Windows 11 to the currently installed release when Windows reports a valid Windows 11 product/version.
+   - Best-effort stops/disables wuauserv, UsoSvc, and WaaSMedicSvc and disables tasks under UpdateOrchestrator, WindowsUpdate, and WaaSMedic.
+   - Reapplies the policy and service/task actions at startup and every four hours through a SYSTEM task. The enforcement files/task remain outside installer reset cleanup.
+   - Windows may protect/recreate servicing components; domain/MDM policy may also override local policy. The script logs which service/task actions fail. This mechanism is intentionally aggressive and blocks Windows quality/security updates as well as driver/feature updates.
+
+2. ALWAYS-ON DIAGNOSTIC REPORTS
+   - Every controlled script exit sends a report when the reporting gateway is reachable, including checkpoints before a reboot.
+   - -EnableDiagnosticReport remains accepted but is no longer required. -NoDiagnosticReport is intentionally ignored, per operator request.
+   - The report includes the full persistent log, selected PnP/hardware/driver details, system model and BIOS summary. The detected OEM serial/service tag is logged for vendor lookup and therefore appears in the full log/report.
+   - The gateway remains https://phreak-helper-reports.possesd.workers.dev/ and the configured recipient is hogywogey@gmail.com. If the gateway fails, the local run continues.
+
+3. GENERIC OEM ROUTING AND AMD RYZEN
+   - Keeps the original full ASUS catalog workflow for the ASUS ROG Strix SCAR 16 G635LW.
+   - Adds a generic Windows 11 path for other OEM systems, with separate Phreak-Helper-OEM-Content archive paths.
+   - Routes HP/OMEN, Lenovo/Legion, Dell/Alienware, and ASUS/ROG support pages before the same OEM's general support page; if a page exposes no direct matching package, it falls through to the component manufacturer's official driver profile. The script does not invent URLs or use third-party mirrors for these OEM routes.
+   - Adds AMD Ryzen/AMD chipset PnP-family recognition and an official AMD chipset/driver profile.
+   - OEM ZIP driver installation still requires an INF containing a live device hardware ID. OEM EXE/MSI files are installed only with a valid Authenticode signature matching the system OEM. BIOS/UEFI/firmware-looking packages remain excluded.
+   - Many OEM pages require a model/serial selection in their interactive support UI and do not expose direct package links to the script's HTML discovery. In those cases the script logs the official page and continues to a direct component-vendor profile; it does not claim that the OEM catalog installed a package.
+
+4. VALIDATION LIMITATION
+   - Source changes were reviewed statically and package SHA-256 values are recorded in the manifest.
+   - The v93 script was not run on Windows PowerShell 5.1 or on a target laptop. The new Windows Update service/task enforcement and OEM portal discovery require target-machine validation before unattended use.
+
+PHREAK-HELPER v90 — CUMULATIVE CHANGELOG
+
+PRESERVED PREVIOUS FOLLOW-UP — v92 DIAGNOSTIC REPORTING CONSENT (2026-11-07)
+=================================================================
+1. EXPLICIT OPT-IN REPORTING
+   - Diagnostic reporting is disabled by default. The person running the installer
+     must use `-EnableDiagnosticReport` on the first launch to opt in.
+   - After opt-in, the report is sent quietly at successful completion or a nonzero
+     stop. Intermediate reboot checkpoints do not send email; the explicit opt-in is
+     preserved by the automatic elevated `-Resume` task for that installation run.
+   - Each new installation run requires a fresh opt-in. `-NoDiagnosticReport` keeps
+     reporting disabled for the run.
+   - The report contains the computer name, script filename/version, run status,
+     full persistent console log, selected hardware/driver details, Windows/model/BIOS
+     details, and existing final report text. BIOS serial numbers are not included.
+   - The gateway token remains in Apps Script and Cloudflare only; it is not
+     embedded in the public PowerShell installer.
+2. RESUME-SAFE LOGGING
+   - The persistent `powershellv92.log` is stored in the machine-wide ProgramData
+     log directory so the original process and elevated `-Resume` processes append
+     to the same file across reboots.
+   - Download/archive paths and the elevated resume task now use the current Windows
+     user profile and identity instead of an author-specific local account name.
+   - The installer continues locally if the gateway is unavailable or rejects a report.
+   - Install.txt documents the information sent and the opt-in and opt-out switches.
+
+===== PRESERVED CUMULATIVE HISTORY: CHANGELOG-Win11-Phreak-Helper-v87.txt =====
+
+ASUS ROG STRIX SCAR 16 G635LW — WINDOWS 11 INSTALLER v84
+CUMULATIVE CHANGELOG / HISTORICAL RECORD
+==========================================================================
+
+
+CURRENT FOLLOW-UP — v84 PACKAGE SELECTION AND INTEL GRAPHICS (2026-10-13)
+=============================================================================
+1. LATEST VERSION ONLY FOR ASUS DRIVERS AND UTILITIES
+   - The newest-version selector now runs on both driver and non-driver ASUS catalog
+     candidates. Older ASUS System Control Interface v3 releases and older Virtual
+     Assistant releases should be suppressed before the global download phase.
+   - Existing native x64 / ARM64 / x86 / neutral architecture preference is retained.
+   - The ASUS package list is selected once during catalog discovery and then consumed
+     by the global download-first/install-second workflow.
+
+2. FIXED INTEL ONBOARD VGA PACKAGE MISCLASSIFICATION
+   - The prior Store-app title matcher included the phrase "Intel Graphic driver".
+     That incorrectly mapped the ASUS OEM Intel graphics driver candidate to Intel
+     Graphics Command Center, causing the actual ASUS executable (Graphic_ROG_Intel /
+     Intel Graphic driver) not to be downloaded as a driver.
+   - Removed that false match. Intel Graphic driver / Graphic_ROG_Intel candidates
+     now remain driver packages and are included in an explicit catalog audit.
+   - The audit logs the selected ASUS package title, version, and filename; if the
+     official catalog does not expose a matching package, it warns rather than inventing
+     a URL or substituting a generic driver.
+
+3. ADDED INTEL GRAPHICS SOFTWARE MICROSOFT STORE APP
+   - Added Intel Graphics Software as an explicit required Microsoft Store companion for
+     the G635LW's Intel onboard graphics, Product ID 9P8K5G2MWW6Z.
+   - It is separate from Intel Graphics Command Center (Product ID 9PLFNLNT3G5G);
+     the two applications no longer share an ambiguous title mapping.
+   - The new Store app uses the existing official msstore/WinGet flow and Intel graphics
+     driver prerequisite gate.
+
+4. PRESERVED PROJECT REQUIREMENTS
+   - Stable script filename remains ASUS-Win11-Portable-Online-Installer_v84.ps1.
+   - The ZIP retains exactly four files, including Install.txt with its existing bytes.
+   - Download/verify/archive all selected content before installation.
+   - Persistent Windows Update disabling remains enabled; Windows Update workflows are
+     not reintroduced.
+   - BIOS/firmware flashing remains excluded.
+   - NVIDIA Broadcast AR, Audio Effects, and Video Effects SDK selection remains matched
+     to the detected NVIDIA GPU generation, with no silent fallback to RTX 50 packages.
+
+5. VALIDATION LIMITATION
+   - Static source checks and ZIP integrity checks were performed.
+   - Native Windows PowerShell parsing and runtime execution were not available in this
+     environment; this is not represented as a Windows runtime-tested build.
+
+
+
+ARCHIVED HISTORY
+===============
+
+All standalone changelog texts recovered from the current working files and ChatGPT Library are preserved below, labelled with their original filenames. Multiple v80 build-specific changelogs are all retained because they document distinct fixes.
+
+
+LEGACY HISTORY RECOVERED FROM EMBEDDED SCRIPT COMMENTS (APPROX. v12-v32)
+================================================================================
+These notes are reconstructed from version-history comments retained inside earlier
+installer scripts. They are not presented as verbatim standalone changelogs because
+not every standalone changelog from these versions was recoverable.
+
+- v12: Controlled multi-package reboot batching. Installer exit code 3010 was treated
+  as successful installation with a deferred reboot; a limited attended package batch
+  could continue before reboot. Exit code 1641 remained a hard stop when an installer
+  had already initiated a reboot. Persistent state used the boot marker to track batches.
+- v14: Prioritized the ASUS Intel Graphics package for the Core Ultra 9 275HX ahead of
+  other Intel platform packages and Intel XTU.
+- v16: Retained all available architecture variants, prioritizing x64, then ARM64,
+  x86, and neutral/unspecified packages rather than excluding non-x64 variants.
+- v26: Added cleanup of legacy scheduled resume tasks/state so old installer generations
+  would not race after reboot; retained terminal hold-open behavior and the unbounded PnP scan.
+- v28/v30: Added resume-state schema compatibility and LocalPath normalization; improved
+  local path diagnostics; retained Desktop/OneDrive-compatible paths; added live transfer
+  percentage, transferred size, elapsed time, and throughput; used a direct-download
+  progress engine; kept pre-detection stages for validation/preparation and deferred
+  the main package work until after hardware detection. Earlier versions also experimented
+  with post-install hardware/update refreshes; those were later superseded by v33's
+  one-authoritative-baseline-per-invocation rule.
+- v33: Established exactly one unbounded PnP scan and one authoritative hardware,
+  driver, and software baseline per script invocation. Automatic reboot-resume starts
+  a new invocation and therefore creates one fresh baseline.
+- v34-v42: Detailed standalone changelogs are included below.
+- Gaps: no standalone changelog files for every individual version v1-v11, v13,
+  v15, v17-v25, v27, v29, or every version v43-v56/v58-v63 were found in the files
+  available during this consolidation. Where only embedded comments survived, this
+  file labels the result as reconstructed history instead of inventing missing entries.
+
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v33.txt
+==========================================================================
+
+ROG Strix SCAR 16 G635LW - Windows 11 25H2 Installer v33
+
+v33 change: single one-time hardware/driver/software baseline per script invocation.
+
+1. PnP detection
+   - The unbounded pnputil /scan-devices operation now runs exactly once, at the start of each script invocation.
+   - There are no later /scan-devices calls anywhere in the package, manufacturer, Windows Update, or final verification phases.
+   - The initial scan has no timeout and is allowed to complete fully.
+
+2. Hardware / driver / software inventory
+   - Hardware IDs are captured once immediately after the initial PnP scan.
+   - Installed driver versions are captured once.
+   - Installed software versions/registry entries are captured once.
+   - These STAGE 06 snapshots are the only local hardware/driver/software inventory used during that invocation.
+   - Final report driver CSV uses the original STAGE 06 driver snapshot rather than querying Win32_PnPSignedDriver again.
+   - Manufacturer fallback Intel verification also uses the original snapshot rather than re-querying installed drivers.
+
+3. Package/update phases
+   - ASUS package installation, manufacturer fallback installation, and Windows Update retain the original STAGE 06 baseline.
+   - Post-install PnP and installed-state refreshes were removed.
+   - Persistent package resume state, install ledger, downloaded archives, and reboot checkpoints remain in use.
+
+4. Reboots / resume
+   - On an actual reboot, the scheduled AtStartup resume task launches v33 again.
+   - That new invocation performs exactly one fresh unbounded PnP scan and one fresh baseline, then resumes from persistent state.
+   - Thus there is one baseline per boot/script invocation, not repeated detection throughout the same run.
+
+Note: because v33 intentionally does not re-read installed driver/software state after an installation, decisions during a single invocation are based on the initial baseline plus the persistent package checkpoint/ledger and package ordering. A reboot creates a new baseline.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v34.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Driver & Software Installer v34
+
+v34 fixes the Microsoft Store / WinGet error observed on a fresh Windows 11 25H2 installation:
+
+  0x8A15005E : The server certificate did not match any of the expected values.
+
+Observed in v33 during STAGE 07A while installing MyASUS (Microsoft Store package ID 9N7R5S6B0ZZH).
+
+Changes:
+- Added Invoke-WingetMsStoreInstall, a common helper for Microsoft Store installs used by MyASUS and the Intel Graphics Command Center companion package.
+- A normal Microsoft Store installation is attempted first.
+- If WinGet returns 0x8A15005E, v34 temporarily enables the WinGet administrator setting BypassCertificatePinningForMicrosoftStore and retries the same Store operation once.
+- The certificate-pinning bypass is restored immediately after the retry; it is NOT left enabled by the installer when v34 started with it disabled.
+- The helper checks `winget --info` so that an already-enabled certificate-pinning bypass is not unnecessarily disabled afterward.
+- The MyASUS pre-install `winget list --source msstore` query was removed. On the affected fresh installation that query can itself hit the same certificate-pinning failure before the actual install is attempted.
+- MyASUS remains non-blocking: if the Store operation cannot be completed, ASUS full packages and Windows Update continue.
+- The Intel Graphics Command Center Microsoft Store companion package uses the same certificate-pinning retry helper.
+- No changes were made to the v33 one-time PnP detection rule: exactly one unbounded `pnputil /scan-devices` occurs per script invocation, followed by exactly one authoritative hardware/driver/software baseline. A new baseline occurs only when a new script invocation starts, including an automatic post-reboot resume.
+- No BIOS/firmware is automatically flashed.
+
+Security note:
+Microsoft documents certificate pinning as an additional security control for the Microsoft Store source. The temporary bypass is used only after the specific 0x8A15005E failure and is restored immediately afterward. A persistent bypass is not recommended.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v35.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v35
+==========================================
+
+v35 is based on v34 and addresses the ASUS catalog discovery failure seen after
+reboot on fresh Windows 11 installations.
+
+Observed v34 issue:
+- ASUS catalog discovery failed immediately with:
+  "The remote name could not be resolved: 'rog.asus.com'"
+  and the same DNS failure for www.asus.com.
+- This is a DNS/network readiness failure, not an ASUS package-selection or
+  hardware-association failure.
+
+v35 changes:
+1. ASUS catalog discovery now performs a DNS + TCP/443 readiness check before
+   querying the ASUS catalog.
+2. The readiness check retries for up to 5 minutes and checks both:
+   - rog.asus.com
+   - www.asus.com
+3. DNS client cache is cleared between failed readiness attempts.
+4. Each ASUS catalog endpoint is retried up to 3 times with a short delay and
+   DNS-cache refresh between attempts.
+5. If the ASUS response is still unavailable, the function exits cleanly without
+   advancing the ASUS package checkpoint, so the persistent archive/resume state
+   remains intact for the next v35 invocation.
+6. Added a null-response guard before JSON parsing so a failed catalog request
+   cannot produce a secondary null-response parsing exception.
+7. Corrected stale v26/v33 user-facing branding in the current v35 script.
+8. The v33/v34 one-time-per-invocation PnP baseline remains unchanged:
+   exactly one unbounded PnP rescan and one authoritative hardware/driver/software
+   inventory per script invocation. A reboot creates a new invocation and therefore
+   a new baseline.
+9. v34's Microsoft Store certificate-pinning retry remains included.
+10. Reboot Y/N deferral and automatic post-reboot resume remain included.
+
+No BIOS or firmware flashing is added.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v36.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v36
+==========================================
+
+v36 is based on v35 and fixes the Microsoft Store problem observed on a fresh Windows 11 installation.
+
+Microsoft Store repair/readiness
+--------------------------------
+- Before MyASUS or Intel Graphics Command Center is installed, v36 checks Microsoft.WindowsStore.
+- If Microsoft Store exists but is not registered for the current user, v36 attempts to re-register the existing package using the supported AppX registration mechanisms.
+- If Microsoft.StorePurchaseApp exists, its existing registration is refreshed as well.
+- v36 does NOT uninstall Microsoft Store, download a third-party Store package, or modify DNS settings.
+- v36 invokes wsreset.exe non-blocking after Store registration/readiness handling. Microsoft documents wsreset.exe as the standard Store cache reset/launch mechanism.
+- If Microsoft Store is genuinely absent from the local AppX inventory, v36 logs that condition and does not pretend the Store installation succeeded.
+- Store preparation runs at most once per script invocation.
+- If the automatic reboot-resume invocation is running as SYSTEM, Store application work is not attempted under SYSTEM because Store apps require an interactive user context.
+
+WinGet certificate handling
+---------------------------
+- Retains the v35 temporary BypassCertificatePinningForMicrosoftStore retry for 0x8A15005E.
+- The certificate-pinning bypass is temporary and is restored after the Store operation.
+
+ASUS catalog/network handling
+-----------------------------
+- Retains v35 ASUS catalog endpoint retries and network/DNS readiness checks.
+
+One-time hardware baseline
+--------------------------
+- Retains the v33/v35 behavior: exactly one unbounded PnP rescan per script invocation.
+- Exactly one authoritative hardware/driver/software baseline is captured after that rescan.
+- No later PnP rescan or hardware/driver/software inventory refresh occurs during the same invocation.
+- A new automatic post-reboot invocation receives one new baseline.
+
+Resume/reboot
+-------------
+- Retains automatic startup resume and persistent package checkpoints.
+- Reboot-deferred package state remains resumable without redownloading valid archived files.
+
+Version/branding
+----------------
+- Corrected internal Version, ProgramData state directory, stable resume script name, scheduled task name, user-facing reset text, and final report branding to v36.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v37.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v37
+
+Microsoft Store / WinGet hang fixes
+
+- Fixes the v34/v36 Microsoft Store companion install stall where WinGet remained at "Starting package install..." without opening an installer window.
+- Removes the conflicting --interactive + --disable-interactivity combination. Microsoft Store companion packages are now forced to --silent --disable-interactivity.
+- Uses --scope user for Microsoft Store AppX/MSIX companion installation.
+- Adds a 180-second hard timeout to each WinGet Microsoft Store transaction. A timed-out WinGet process and child processes are terminated with taskkill /T /F.
+- Retains the existing temporary 0x8A15005E certificate-pinning retry, but the retry is also bounded by the same timeout.
+- Microsoft Store companion failures/timeouts are now treated as recoverable Store conditions rather than ASUS driver-install failures. The installer continues with remaining ASUS driver/software packages.
+- Deferred Store packages remain in the persistent ASUS package resume state and are retried on the next script invocation.
+- If a Store companion is deferred, non-Store ASUS/manufacturer utility work can continue in the same invocation; Windows Update can also continue.
+- The one-time STAGE 06 PnP/hardware/driver/software baseline remains unchanged. No later hardware/driver/software re-detection is introduced.
+- v32/v33 reboot-resume architecture remains intact.
+
+Important: the Microsoft Store itself is not removed, replaced with a third-party package, or silently reconfigured by v37.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v38.txt
+==========================================================================
+
+ROG-G635LW-Windows11-25H2-Installer v38
+
+Key fixes:
+- MyASUS Microsoft Store package (ID 9N7R5S6B0ZZH) is REQUIRED. The installer no longer silently skips MyASUS merely because STAGE 06/preparation was already completed.
+- The only authoritative hardware/driver/software inventory remains the one-time STAGE 06 baseline. MyASUS is attempted on each invocation until that baseline shows it already installed.
+- MyASUS uses the official Microsoft Store (msstore) source and exact Store package ID.
+- MyASUS Store installation retries up to 3 times, with a 180-second hard timeout per WinGet transaction. Failure keeps the ASUS package phase incomplete and preserves automatic resume.
+- If Microsoft Store is open, the installer closes the Store UI before Store registration repair or MyASUS deployment to avoid ERROR_PACKAGE_IN_USE.
+- If Microsoft Store is already registered for the current user, the installer does NOT re-register it. This avoids unnecessary AppX package-in-use failures.
+- Automatic wsreset.exe launching was removed because opening Store immediately before an AppX transaction can lock Microsoft.WindowsStore.
+- Store repair is only attempted when the current user is not already registered; no third-party Store package is downloaded.
+- Existing certificate-pinning retry for WinGet error 0x8A15005E is retained.
+- Existing 180-second timeout for Microsoft Store companion packages is retained.
+- Existing ASUS catalog DNS/HTTPS readiness retries are retained.
+- Existing automatic post-reboot resume and Y/N reboot deferral behavior are retained.
+- Version/branding corrected to v38.
+
+Important: Microsoft Store applications are installed in the logged-in interactive user context. Automatic SYSTEM resume does not attempt a user-scoped Store installation; the next normal interactive invocation resumes the required MyASUS step if it was not present in the STAGE 06 baseline.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v39.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v39
+
+Fixes in v39
+
+1. FIXED AUTOMATIC REBOOT RESUME FAILURE
+   v38 used:
+       Split-Path -LiteralPath $StableScript -Parent
+   PowerShell does not permit -LiteralPath and -Parent in the same Split-Path
+   parameter set. Microsoft documents -LiteralPath as its own parameter set,
+   while -Parent belongs to the normal -Path/Parent set.
+
+   v39 now uses:
+       [IO.Path]::GetDirectoryName($StableScript)
+   This removes the parameter-set ambiguity completely.
+
+2. STARTUP RESUME FALLBACK
+   If the persistent stable-copy refresh ever fails for another filesystem reason,
+   v39 registers the currently running script itself as the startup-resume fallback
+   instead of aborting before the scheduled resume task can be registered.
+
+3. AUTOMATIC REBOOT RESUME REMAINS ENABLED
+   The resume task is registered before the reboot and launches automatically at
+   Windows startup with the -Resume switch.
+
+4. NEW RESUME TASK NAME
+   ROG-G635LW-Installer-v39-Resume
+
+5. ONE-TIME HARDWARE BASELINE RETAINED
+   The no-timeout PnP scan and authoritative hardware/driver/software baseline
+   still occur only once per script invocation. A reboot creates a new invocation
+   and therefore one new baseline, as designed.
+
+No BIOS/firmware flashing behavior was added.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v40.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v40
+
+Changes from v39
+
+1. COMPLETE ASUS CATALOG RETENTION
+   - The ASUS catalog is now lossless after the existing exact-duplicate row filter.
+   - Logical/title/category deduplication is no longer applied.
+   - Every distinct ASUS G635LW Windows package candidate remains in the package list.
+   - This prevents the installer from reducing the catalog before the download/install phase.
+
+2. COMPLETE PRE-DOWNLOAD BUNDLE
+   - Before launching any ASUS full-package installer, v40 downloads/validates every
+     static package in the ASUS catalog and saves it under:
+       Desktop\ASUS Rog Strix Scar 16 2025 G635LW Drivers and Softwares\01 ASUS G635LW Official Packages
+   - Existing valid SHA-256 archives are reused.
+   - Stale revisions are retained and the current version/SHA-specific archive is downloaded.
+   - Microsoft Store entries are not treated as static files; MyASUS and Intel Graphics
+     Command Center continue to use the official Microsoft Store/WinGet source.
+   - A download failure is checkpointed and retried by the installation phase instead of
+     discarding the rest of the official catalog bundle.
+
+3. HARDWARE ASSOCIATION IS NOW AN INSTALL GATE, NOT A DOWNLOAD GATE
+   - Official ASUS packages for alternate hardware variants are still downloaded and retained
+     in the complete archive.
+   - A package whose hardware association does not match the STAGE 06 baseline is not forced
+     onto another device. It is marked NotApplicable after its official package has been archived.
+   - This preserves the complete vendor package bundle without risking installation of a driver
+     intended for a different controller/panel/device variant.
+
+4. INTEL WIRELESS OFFICIAL MANUFACTURER UTILITY
+   - Intel Driver & Support Assistant now uses Intel's direct official download endpoint
+     https://dsadata.intel.com/installer instead of scraping the Intel support page for a link.
+   - This avoids the 403 seen when the support/detect page was queried for the executable.
+   - ASUS OEM Intel Wireless packages remain authoritative for the G635LW when present in
+     the ASUS catalog; the generic Intel utility does not replace the ASUS OEM driver.
+
+5. RESUME / REBOOT / BASELINE POLICY RETAINED
+   - One unbounded PnP rescan and one authoritative hardware/driver/software baseline occur
+     per script invocation.
+   - No later hardware/driver/software re-detection is performed during that invocation.
+   - Automatic startup resume, Y/N reboot batching, persistent archive/checkpoints and SHA-aware
+     package reuse are retained.
+
+6. SAFETY
+   - BIOS/firmware packages remain excluded from unattended execution.
+   - 32-bit driver packages are not selected ahead of x64 packages on Windows 11 x64.
+   - Official packages are never replaced by third-party mirrors.
+   - No automatic overclock, undervolt, voltage, power-limit or fan-profile changes are applied.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v41.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v41
+
+v41 adds a dedicated Microsoft Store companion-app stage while retaining v40's lossless ASUS package archive behavior.
+
+Microsoft Store companion applications:
+- MyASUS — Product ID 9N7R5S6B0ZZH
+- Intel Graphics Command Center — Product ID 9PLFNLNT3G5G
+- Realtek Audio Control / Realtek Codec Console — Product ID 9P2B8MCSVPLN
+- NVIDIA Control Panel — Product ID 9NF8H0H7WMLT
+- Dolby Access — Product ID 9N0866FS04W8
+- Armoury Crate — Product ID 9PM9DFQRDH3F
+- Aura Creator — Product ID 9MWZ3VLW5HBW
+
+The installer selects these only when the STAGE 06 hardware baseline or official ASUS G635LW catalog indicates the corresponding relationship, except MyASUS which is required for the ASUS notebook. It also discovers additional Microsoft Store Product IDs exposed inside the official ASUS catalog payload and attempts them through the same official msstore mechanism.
+
+All Store installations use WinGet with the Microsoft Store source and exact Product ID. Store packages are dynamic Store transactions, so they are not treated as ordinary static ASUS EXE/MSI archives and do not receive an ASUS SHA-256 archive entry.
+
+Store failures/timeouts are recoverable and do not block the ASUS driver/software archive or Windows Update fallback. The existing Store registration repair and temporary certificate-pinning retry behavior are retained.
+
+v40 behavior retained:
+- All distinct ASUS catalog packages are retained; no logical/title/category deduplication.
+- All static ASUS packages are pre-downloaded before the installation loop.
+- Hardware association is an installation gate, not a download gate.
+- Persistent per-package resume state and reboot batching remain enabled.
+- One authoritative STAGE 06 hardware/driver/software baseline remains in use.
+- BIOS/firmware packages remain excluded from unattended flashing.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v42.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v42
+
+v42 changes from v41:
+- Fixes Microsoft Store/WinGet certificate-retry console noise. WinGet stderr is captured during Store transactions so a transient 0x8A15005E certificate diagnostic from the first attempt no longer appears as red PowerShell error text when the subsequent certificate-pinning retry succeeds.
+- WinGet stdout remains attached to the console so Store operation progress remains visible.
+- Store operations continue to return their real exit code to the installer.
+- The existing temporary Microsoft Store certificate-pinning retry and immediate restoration behavior is retained.
+- Corrects stale v26/v41 reset/banner wording to v42 where applicable.
+- No change to the ASUS 56-package lossless catalog, complete pre-download/archive policy, Microsoft Store companion-app coverage, hardware-association install gate, reboot/resume logic, x64 prioritization, BIOS exclusion, or Windows Update fallback policy.
+
+Note: Microsoft Store transactions are dynamic and are not copied into the static ASUS package archive as ordinary EXE/MSI files. They are installed through the official Microsoft Store source using exact package IDs.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Installerv57.txt
+==========================================================================
+
+ASUS ROG Strix SCAR 16 G635LW Windows 11 25H2 Installer v57
+
+Intel XTU installation assurance
+- Intel XTU 10.0.1.188 is explicitly retained as the official Intel executable installer for Core Ultra HX CPUs, including the detected Core Ultra 9 275HX.
+- Uses Intel's official download mirror URL and Intel's published SHA-256: 0118C89C059D348FF3D45E72F3CB88241EEEB7BE1FC27D284ACA8EECE5F1C7ED.
+- XTU is attempted in the normal manufacturer-utility stage after the ASUS platform/graphics package phase.
+- XTU is also attempted in the critical recovery checkpoint if the ASUS package phase stops before reaching the normal manufacturer-utility stage.
+- A persistent completion marker is no longer trusted by itself. The script verifies XTU installation through Windows uninstall registration and conservative filesystem checks; if XTU is missing, an old marker is invalidated and the official installer is run again.
+- The completion marker is created only after the installer reports success and XTU is independently verified as installed.
+- Empty installer arguments are used so the official XTU setup can run interactively when required; the installer process is waited on before the script advances.
+- The existing persistent download/archive path is retained so a previously downloaded XTU installer can be reused without an unnecessary re-download.
+
+General v57 maintenance
+- Installer identity, persistent state base, stable resume script name, and scheduled resume task are aligned to v57.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v64.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v64
+
+INTEL IPF / XTU ATTENDED INSTALLER UPDATE
+
+- Intel Innovation Platform Framework (IPF) is now a dedicated first-class checkpoint immediately before Intel XTU.
+- IPF is downloaded from the official ASUS G635LW Driver & Tools catalog.
+- ASUS IPF package SHA-256 is verified when ASUS exposes a SHA-256 value.
+- The supplied ASUS/Intel IPF installation wizard is launched as an ATTENDED installation.
+- No /S, /quiet, /qn or equivalent silent-install switch is supplied to the IPF wizard.
+- XTU is blocked if the required IPF checkpoint does not complete successfully.
+- Intel XTU now has a dedicated ASUS-catalog-aware installer checkpoint.
+- If ASUS publishes an XTU package for G635LW, the script automatically selects, downloads, verifies and runs that ASUS package's installation wizard as an ATTENDED installation.
+- If ASUS does not publish XTU for G635LW, the script uses Intel's official XTU 10.0.1.188 executable as the controlled fallback.
+- Intel XTU fallback SHA-256 remains 0118C89C059D348FF3D45E72F3CB88241EEEB7BE1FC27D284ACA8EECE5F1C7ED.
+- The Intel XTU fallback installer is also launched ATTENDED with no /S, /quiet or /qn switch.
+- IPF -> XTU ordering is enforced in both the normal manufacturer-utility stage and the recovery checkpoint.
+- Existing persistent completion markers are retained so already-completed installations are not unnecessarily relaunched.
+- No BIOS/firmware flashing behavior was added.
+
+Current official-source behavior:
+- ASUS G635LW catalog is authoritative for model-specific IPF and any future ASUS XTU package.
+- ASUS currently directs users to Intel for XTU downloads in its XTU support guidance; therefore Intel is the fallback when the G635LW catalog does not expose XTU.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v65.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v65
+
+FIXED
+- Fixed the STAGE 07B terminating error:
+  Sort-PackagesForDependencyOrder : Cannot bind argument to parameter 'Packages' because it is null.
+- Root cause: PowerShell variable names are case-insensitive, so the v64 local variable $packages collided with the function parameter $Packages.
+- v65 uses a distinct local packageList/input flow and defensively skips dependency sorting when the catalog package list is empty.
+- Preserved the ASUS catalog IPF -> XTU attended-install dependency gate from v64.
+- IPF remains immediately before XTU; XTU remains blocked if IPF cannot be completed.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v66.txt
+==========================================================================
+
+ROG STRIX SCAR 16 G635LW - WINDOWS 11 25H2 INSTALLER v66
+
+v66 fixes the package-binding failure reported while entering STAGE 07B.
+
+FIXED
+- Removed the PowerShell case-insensitive parameter collision between $Packages and
+  the local $packages working variable in Install-AsusFullPackages.
+- Renamed the ASUS catalog input parameter to $CatalogPackages.
+- Renamed the dependency-sort input parameter to $InputPackages.
+- Updated the dependency-sort call to use -InputPackages explicitly.
+- An empty ASUS catalog now exits the ASUS package phase cleanly instead of reaching
+  a mandatory object[] binding failure.
+
+PRESERVED
+- ASUS G635LW official catalog remains the source for the ASUS package phase.
+- IPF remains explicitly prioritized before Intel XTU.
+- IPF/XTU attended installation workflow remains unchanged.
+- Post-STAGE-06 download/install architecture remains unchanged.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v67.txt
+==========================================================================
+
+ROG STRIX SCAR 16 G635LW - Windows 11 25H2 Installer v67
+
+Fix: ASUS package dependency-sort null binding
+
+- Fixed the remaining PowerShell case-insensitive parameter collision exposed by v66.
+- Sort-PackagesForDependencyOrder now uses InputPackages and permits an empty/null-safe input array.
+- Sort-PackagesByArchitecture also now uses InputPackages instead of Packages, eliminating the same collision class in its nested calls.
+- The ASUS package working list is explicitly materialized as an array before dependency sorting.
+- Dependency sorting is now called with an explicit array argument and logs the number of package objects returned.
+- Empty ASUS catalog results are handled without invoking a mandatory null-binding path.
+- Preserves the existing IPF -> Intel XTU ordering and attended installer behavior.
+- Preserves the official ASUS catalog source policy and Intel official fallback behavior.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v68.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v68
+
+- Fixed the IPF checkpoint shown in v67: the G635LW ASUS catalog can return zero explicit IPF candidates, so v67 correctly stopped instead of downloading a package.
+- Added an ASUS-only compatible-catalog IPF resolver. It first uses the G635LW catalog; if ASUS omits IPF there, it queries compatible ASUS Intel 800-series catalogs and selects the live ASUS-hosted IPF package.
+- The selected ASUS package URL and SHA-256 come directly from the ASUS catalog response; no third-party mirror or generic Intel package is used for the IPF checkpoint.
+- IPF is downloaded, SHA-256 verified, extracted, and its setup wizard is launched ATTENDED with no silent switches.
+- XTU remains hard-gated behind successful IPF completion and immediately follows the IPF wizard.
+- Existing XTU ASUS-catalog preference and official Intel fallback are preserved.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v69.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v69
+
+Fixes in v69
+- Fixed the Intel Innovation Platform Framework (IPF) attended-installer launch failure seen in v68.
+- ASUS IPF package download and SHA-256 verification were already completing successfully; the failure occurred because the script passed an empty ArgumentList array to Start-Process for the extracted EXE installer.
+- v69 now omits -ArgumentList entirely for EXE IPF installers, allowing the ASUS Platform Performance Package Installer wizard to launch normally and visibly.
+- MSI/CMD launchers retain their required explicit arguments.
+- No silent-install switches are supplied to the IPF EXE wizard.
+- IPF remains a hard prerequisite for XTU: XTU is not launched unless the IPF attended installation completes with exit code 0, 3010, or 1641.
+- Existing ASUS catalog/fallback selection, download progress, SHA-256 verification, persistent completion marker, and IPF -> XTU ordering are retained.
+
+Verified ASUS source information
+- ASUS currently publishes Intel Platform Performance Package installers in its official support catalogs. Current ASUS catalog results include v26.06.100.32 (97.05 MB) with SHA-256 F49DFF97587C3291D2EE00EF33411EAE4B614D26A9F8FA5B9679286658BBC2B2.
+- The v69 runtime continues to obtain the actual download URL and checksum from the ASUS catalog response rather than hard-coding a third-party URL.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v71.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v71
+
+Fixes:
+- Fixed the v70 PowerShell parser error at the XTU installation-state filesystem check.
+- Replaced the XTU executable discovery Where-Object scriptblock property expression with the PowerShell 5.1-compatible Where-Object -Property Name -Match form.
+- This prevents the "Missing property name after reference operator" parser failure before the installer can start.
+- Preserved the ASUS-first XTU package discovery, ASUS-hosted package download/verification, attended installation, and official Intel fallback behavior.
+- Preserved the ASUS IPF download, SHA-256 verification, and attended installer workflow.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v73.txt
+==========================================================================
+
+ROG-G635LW-Windows11-25H2-Installer v73
+
+FIXES
+1. Fixed the Intel XTU recovery-checkpoint failure where Test-IntelXTUInstalled was not available when Invoke-IntelXTUUtilityInstall called it.
+   - The verification function is now defined at top level before the recovery checkpoint can invoke the XTU installer.
+   - This removes the CommandNotFoundException shown by v72.
+2. Retained the v72 parser-safe XTU executable detection expression:
+   Where-Object { ([string]$_.Name) -like '*XTU*.exe' }
+3. Retained ASUS-first XTU resolution:
+   - G635LW ASUS catalog first.
+   - Compatible official ASUS Intel 800-series catalogs next.
+   - Legacy/pre-2024 ASUS XTU packages are rejected.
+   - If no current ASUS-hosted XTU package is exposed, use the current official Intel XTU fallback.
+4. Retained attended installation only: no /S, /quiet, /qn or equivalent silent switches are supplied.
+5. Retained the required dependency order: Intel IPF must complete before Intel XTU is attempted.
+
+CURRENT OFFICIAL INTEL XTU FALLBACK
+Version: 10.0.1.188
+File: XTUSetup_10.0.1.188.exe
+SHA-256: 0118C89C059D348FF3D45E72F3CB88241EEEB7BE1FC27D284ACA8EECE5F1C7ED
+Source: Intel official download page
+
+IMPORTANT
+v73 was source-inspected after the v72 failure and the reported missing-function condition was corrected. The script has not been executed on the user's Windows installation from this environment, so the actual ASUS/Intel download and attended wizard still need to be confirmed on the laptop.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v74.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v74
+
+Fixes based on the v73 run on the ASUS ROG Strix Scar 16 (G635LW):
+
+1. Fixed the XTU checkpoint abort shown as:
+   Cannot validate argument on parameter 'Level'. The argument 's' does not belong to the ValidateSet...
+   The logging helper no longer uses a terminating ValidateSet for its Level parameter. Unexpected
+   nested logging tokens are normalized to INFO instead of aborting the XTU installer checkpoint.
+
+2. XTU installation detection now runs BEFORE ASUS catalog resolution. An already-installed XTU therefore
+   cannot be blocked by an ASUS catalog query.
+
+3. If XTU is not installed, the script explicitly logs that it is resolving an official ASUS-hosted package.
+   G635LW is checked first, followed by compatible official ASUS catalogs.
+
+4. If no current compatible ASUS-hosted XTU package is exposed, the script falls back to Intel's official
+   XTU 10.0.1.188 package. Intel currently lists XTU 10.0.1.188 for Windows 11 25H2 and publishes SHA-256
+   0118C89C059D348FF3D45E72F3CB88241EEEB7BE1FC27D284ACA8EECE5F1C7ED.
+
+5. IPF remains a hard prerequisite and remains immediately before XTU. No XTU launch occurs if IPF fails.
+
+6. XTU remains an attended installation: no /S, /quiet, /qn, or equivalent silent-install switches are supplied.
+
+Compatibility: Windows PowerShell 5.1 / Windows 11 25H2.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v75.txt
+==========================================================================
+
+ROG Strix SCAR 16 (2025) G635LW - Windows 11 25H2 Installer v75
+
+v75 - XTU LiteralPath/null-path hardening
+
+- Fixed the v74 XTU recovery-checkpoint failure:
+  "Cannot bind argument to parameter 'LiteralPath' because it is null."
+- Hardened Find-ExistingArchiveFile so it always resolves a concrete archive root before any
+  Test-Path or Get-ChildItem call using -LiteralPath.
+- Added an XTU checkpoint initialization guard that establishes script:DownloadRoot before the
+  generic download engine is entered, including package-failure/resume execution paths.
+- The XTU sequence remains:
+    1. Verify whether XTU is already installed.
+    2. Search the G635LW ASUS catalog for a current ASUS-hosted XTU package.
+    3. Search the defined compatible official ASUS catalogs for a current ASUS-hosted package.
+    4. If no suitable ASUS package is exposed, use Intel's official XTU 10.0.1.188 package.
+- ASUS XTU packages remain restricted to modern/current packages; legacy ASUS XTU packages are
+  not substituted into the Windows 11 25H2 Arrow Lake-HX workflow.
+- Intel fallback remains the official Intel executable, SHA-256 verified before execution.
+- XTU installation remains attended; no silent installation switches are supplied.
+- No third-party XTU mirrors are used.
+
+This version has been source-inspected in the build environment. It has not been executed on the
+user's Windows installation; the next run is required to verify the complete ASUS/Intel XTU path.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v76.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v76
+
+XTU fallback repair
+===================
+
+- Fixed the v75 Intel XTU fallback failure:
+  "Cannot bind argument to parameter 'LiteralPath' because it is null."
+- The official Intel XTU fallback is now self-contained and no longer routes its
+  download through the generic archive downloader during the recovery checkpoint.
+- The XTU destination and parent directory are explicitly validated before any
+  filesystem operation.
+- Direct download is attempted from Intel's official download CDN.
+- curl.exe is used as a second official-Intel-only fallback when available.
+- If Intel requires license acceptance/session establishment, the official Intel
+  download page is opened and the script waits for the exact XTUSetup_10.0.1.188.exe.
+- Only the exact Intel-published SHA-256 is accepted before the executable can run.
+- No third-party XTU source is used.
+- XTU installation remains attended; no silent installation switches are supplied.
+- ASUS remains the preferred XTU source. The G635LW and compatible official ASUS
+  catalogs are searched first; the Intel fallback is used only when no current
+  compatible ASUS-hosted XTU package is exposed.
+- IPF remains a hard prerequisite immediately before XTU.
+
+Official Intel package
+======================
+Version: 10.0.1.188
+Filename: XTUSetup_10.0.1.188.exe
+SHA-256: 0118C89C059D348FF3D45E72F3CB88241EEEB7BE1FC27D284ACA8EECE5F1C7ED
+
+Testing note
+============
+v76 was source-inspected and the generated artifacts were SHA-256 hashed in the
+build environment. It has not been executed on the user's Windows installation.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v77.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v77
+
+- Fixes the v76 PowerShell parser failure in the Intel XTU fallback.
+- Rebuilt Invoke-IntelXTUDownload using simple Windows PowerShell 5.1-compatible syntax.
+- Removes the generic ASUS archive downloader from the Intel XTU fallback path.
+- Ensures the XTU destination and parent directory are concrete before any LiteralPath use.
+- Tries the official Intel CDN, then curl.exe against the same official Intel URL.
+- Accepts an XTU executable only when its SHA-256 matches Intel's published 10.0.1.188 hash.
+- Keeps an official Intel browser/license fallback if Intel requires interactive license acceptance.
+- XTU installation remains attended with no silent-install switches.
+- ASUS-first XTU resolution and compatible official ASUS catalog searches remain unchanged.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v78.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v78
+
+XTU parser and fallback correction.
+
+- Replaced the v77 Intel XTU downloader block that produced Windows PowerShell 5.1 parser errors.
+- Removed WebClient.Headers[] assignment and the curl argument-array block from the XTU path.
+- Uses a simple official Intel WebClient download, followed by Invoke-WebRequest against the same official Intel URL.
+- Requires exact Intel XTUSetup_10.0.1.188.exe SHA-256 verification before installation.
+- Retains official Intel browser/license fallback; no third-party XTU source is accepted.
+- ASUS G635LW and compatible official ASUS XTU catalog resolution remains first.
+- XTU installation remains attended.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v79.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v79
+
+XTU checkpoint fix:
+- v78 reached the Intel XTU fallback but failed because the Invoke-IntelXTUUtilityInstall Root argument was empty.
+- v79 no longer depends on the caller-supplied Root argument for the XTU destination.
+- The XTU archive root is independently resolved from script:DownloadRoot, DownloadRoot, USERPROFILE, then Desktop.
+- The archive and Intel XTU directories are explicitly created before any download operation.
+- The XTU checkpoint logs the resolved absolute directory before ASUS/Intel package resolution continues.
+- The ASUS-first XTU catalog search is retained.
+- Compatible official ASUS catalog fallback is retained.
+- Official Intel XTU 10.0.1.188 remains the fallback when no current ASUS-hosted XTU package is exposed.
+- XTU installer remains attended and is SHA-256 verified before launch.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v80-Reboot5-Startup-Log.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v80 - Reboot5 + Startup + powershellv80.log
+
+Change in this revision:
+- The v80 script now creates/uses powershellv80.log in the same directory as the v80 PowerShell script that is currently executing ($PSScriptRoot).
+- The log is persistent and appended to across normal runs and -Resume runs after reboot.
+- Windows PowerShell Start-Transcript is used with -LiteralPath, -Append, -Force and -IncludeInvocationHeader so console output, prompts, Write-Host output and installer-stage messages are captured.
+- The existing structured Write-Log output is captured by the transcript without duplicate Add-Content writes.
+- If Start-Transcript cannot be started, the script attempts a direct Add-Content fallback to the same powershellv80.log path.
+- The reboot-5 checkpoint and Startup-folder resume behavior are otherwise unchanged.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v80-Reboot5-Startup.txt
+==========================================================================
+
+ROG Strix SCAR 16 G635LW - Windows 11 25H2 Installer v80
+Reboot-5 Startup Resume Revision
+
+Changes in this revision:
+- At each five-successful-installation Y/N reboot checkpoint, selecting Y now creates a one-shot .BAT file in the target user's Windows Startup folder before Windows is restarted.
+- Startup batch location:
+  C:\Users\<target-user>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\ROG-G635LW-Installer-v80-Resume.bat
+- The batch launches Windows PowerShell elevated with the RunAs verb and resumes the v80 installer with -Resume.
+- The batch self-deletes after successfully starting the elevated PowerShell process, so it does not run on every future login.
+- The v80 stable resume copy is now explicitly named ROG-G635LW-Windows11-25H2-Installer-v80.ps1 instead of the stale v70 filename.
+- If the stable v80 copy does not yet exist, the currently running v80 script is copied into the persistent ProgramData installer directory before the Startup batch is written.
+- Automatic reboot paths for ASUS package reboot-required (3010) and Windows Update reboot-required checkpoints also prepare the same one-shot Startup batch before restarting.
+- -Reset now removes the one-shot Startup batch if it exists.
+- The existing five-successful-installation counter remains unchanged: successful top-level driver/software/package installation events only; downloads, skipped items, failures and already-satisfied detections do not consume a slot.
+- The Y/N dialog remains interactive for a manually launched v80 script.
+- Windows startup/login uses the Startup batch so the resumed PowerShell process is explicitly elevated with UAC RunAs.
+
+Important:
+- The batch is created only when the script reaches a reboot checkpoint. It is not installed permanently in Startup.
+- The next interactive user login is required for the Startup-folder batch to run.
+- The batch uses only the v80 script stored in the installer's ProgramData persistence directory; it does not depend on the Desktop copy remaining in place.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v80-Reboot5.txt
+==========================================================================
+
+ROG-G635LW-Windows11-25H2-Installer v80 - Five-Installation Reboot Checkpoint Revision
+
+Change requested:
+- After every five successful top-level driver/software/package installation events, the installer now presents an explicit Y/N reboot dialog.
+
+Behavior:
+- Downloads, skipped packages, failed/cancelled installers, and already-satisfied hardware gates do not consume an installation slot.
+- Successful ASUS EXE/MSI/full-package installation events count as one installation event.
+- Successfully completed Microsoft Store companion installation events also count as one installation event.
+- Exit code 3010 and other pending-reboot conditions are preserved, but do not force an immediate reboot before the five-install checkpoint.
+- Exit code 1641 remains special: if an installer itself has already initiated a reboot, no second reboot prompt is attempted.
+- Y saves the persistent package checkpoint and reboots Windows.
+- N does not stop the sequential installation workflow. It saves the checkpoint, resets the five-install counter, and continues with the next package; another Y/N prompt appears after the next five successful installation events.
+- The existing startup resume task/checkpoint behavior is preserved.
+- The threshold is 5 (not 6 as in the previous v80 batched-reboot logic).
+
+Compatibility:
+- Designed for Windows PowerShell 5.1.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v80-StartupPathFix.txt
+==========================================================================
+
+ROG G635LW Windows 11 25H2 Installer v80 - Startup Path Fix
+
+Fixes the interactive "Join-Path" ChildPath prompt observed immediately after the v80
+transcript starts. The initial v80 path initialization now uses System.IO.Path::Combine
+instead of Join-Path for ProgramData, transcript log, stable script, target user, startup
+batch, and download-root paths. This prevents an interactive Join-Path parameter prompt
+from occurring before the MAIN section begins.
+
+The requested powershellv80.log behavior remains unchanged: the transcript is written
+beside the currently executing v80 .ps1 file.
+
+The five-installation reboot checkpoint and one-shot Startup-folder resume behavior are
+retained.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v80.txt
+==========================================================================
+
+ROG-G635LW Windows 11 25H2 Installer v80
+
+XTU fallback destination hardening release.
+
+Changes from v79:
+- Fixed the Intel XTU fallback path that still reported "Intel XTU destination was empty" after the archive directory had been resolved.
+- The XTU destination is now constructed explicitly from the resolved archive directory and passed as a concrete string.
+- Invoke-IntelXTUDownload now self-resolves a deterministic destination if a caller ever supplies an empty value.
+- Added explicit destination logging before every Intel XTU download attempt.
+- Kept ASUS G635LW catalog and compatible official ASUS catalog resolution ahead of the Intel fallback.
+- Kept the Intel-hosted XTU 10.0.1.188 fallback and published SHA-256 verification.
+- Kept official Intel browser/license fallback when Intel rejects unattended direct download requests.
+- Kept attended XTU installation with no silent-install switches.
+- Windows PowerShell 5.1 compatible syntax used in the revised XTU functions.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v81.txt
+==========================================================================
+
+ROG-G635LW-Windows11-25H2-Installer v81
+
+Changes from v80
+================
+
+1. LATEST DRIVER VERSION ONLY
+- The ASUS catalog is now split into driver and non-driver candidates after hardware detection.
+- For each logical ASUS driver target, only the newest applicable driver candidate is retained for installation.
+- Older driver revisions are suppressed before the sequential download/install loop, so they are not downloaded or installed.
+- ASUS download URLs are deliberately excluded from the version-neutral logical driver key because ASUS commonly changes the filename/URL between releases.
+- Native x64 is preferred over ARM64, x86 and neutral/unspecified variants when multiple architecture variants exist for the same logical driver target.
+- Version is the primary selection criterion within the preferred architecture; ASUS release date breaks ties or unavailable-version cases.
+- Non-driver companion software/Store entries remain separately eligible and are not incorrectly treated as historical driver revisions.
+
+2. UNLIMITED AUTOMATIC REBOOTS
+- The five-install checkpoint remains the automatic reboot interval.
+- After every 5 successful top-level driver/software/package installation events, the script saves its persistent checkpoint, creates the one-shot Startup resume batch, and automatically reboots Windows.
+- There is NO fixed maximum number of automatic reboots.
+- The script may reboot as many times as required to complete the sequential ASUS package phase and subsequent Windows Update passes.
+- A reboot is never initiated unless the Startup resume batch was successfully created, so a failed resume registration does not risk losing the checkpoint.
+- Installer exit code 1641 remains special: if the installer itself has already initiated the reboot, the script does not issue a second reboot.
+- Reboots required directly by ASUS packages and Windows Update also have no hard reboot-count ceiling.
+
+3. RESUME GENERATION
+- v81 uses its own persistent stable script/state/log generation.
+- A legacy v80 Startup resume batch is removed when v81 starts so two installer generations cannot both relaunch after the same reboot.
+- The persistent download archive and package checkpoints remain in the existing ASUS-G635LW-Installer-Content location.
+
+4. PRESERVED BEHAVIOR
+- Windows PowerShell 5.1 compatibility is retained.
+- ASUS official catalog/source preference is retained.
+- BIOS/firmware packages remain excluded from unattended execution.
+- Sequential package behavior is retained: the next package is not downloaded until the current package has completed installation and same-package executable/settings gates.
+- Intel IPF and Intel XTU ASUS-first logic is retained.
+- The existing attended installer behavior and persistent package ledger are retained.
+
+Source note
+===========
+ASUS currently exposes G635LW Windows driver packages through its official G635LW support/download page. The installer continues to query the ASUS catalog dynamically rather than hard-coding today's package versions.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ROG-G635LW-Windows11-25H2-Installer-v82.txt
+==========================================================================
+
+ROG-G635LW-Windows11-25H2-Installer v82 - Global Download-First Installation Architecture
+
+Changes requested:
+- The installer is now divided into two global phases after STAGE 06 hardware detection.
+- PHASE A: download, verify and archive ALL selected PnP/driver/package/installer/software/utility content into its respective directory before any installer is allowed to execute.
+- PHASE B: install only the archived local content, serially, in dependency order.
+- A persistent ALL-CONTENT-DOWNLOAD-COMPLETE.json marker is written only after the global content-download phase succeeds.
+- During installation, the ASUS package resume state continues to flag packages as ReadyToInstall/Installed/Installed(Detected)/NotApplicable and preserves the exact installation checkpoint across reboots.
+- Once the global download marker exists, missing content is never silently downloaded during the installation phase; the affected item is blocked/deferred instead.
+- Microsoft Store companions are downloaded with WinGet into the archive during the download phase where the Store exposes a downloadable MSIX/AppX payload, then installed from the local payload during the installation phase.
+- MyASUS follows the same download-first rule.
+- Official manufacturer driver-store archives, device-associated utilities, Intel IPF, Intel XTU, HWiNFO, CPU-Z, NVIDIA Broadcast/SDK content and final ASUS Armoury Crate/Aura content are prepared in download-only mode before installation.
+- Windows Update is also given a download-only preparation pass before the installation phase; its payload is retained in the Windows Update cache and a manifest is written.
+- Existing v81 latest-driver-only selection remains active: only the newest logical ASUS driver candidate is selected; older driver revisions are not downloaded or installed.
+- Existing five-successful-installation reboot checkpoint remains active.
+- There is NO maximum reboot count. The installer may reboot as many times as required, saving state and re-arming automatic resume each time.
+- BIOS/firmware flashing remains excluded from unattended execution.
+- Windows PowerShell 5.1 compatibility is retained.
+
+Important behavior:
+- No ASUS/vendor installer is launched while the global content-download phase is active.
+- No serial package download/install alternation remains for the selected content set.
+- Installation consumes the already downloaded local archive sequentially and records completion as each item succeeds.
+
+
+
+==========================================================================
+SOURCE FILE: CHANGELOG-ASUS-Win11-Portable-Online-Installer-v83.txt
+==========================================================================
+
+ASUS-Win11-Portable-Online-Installer v83
+
+Change requested:
+- Windows Update is completely excluded from the portable online installer.
+- Removed Windows Update Agent service registration/preparation.
+- Removed Windows Update package/driver searching, downloading, manifests and installation.
+- Removed the Windows Update download-only preparation call from the global content-download phase.
+- Removed the post-detection Windows Update pass loop.
+- The installer no longer uses Windows Update as a fallback source.
+
+Preserved from v82:
+- Latest applicable ASUS driver/package selection.
+- Global download-first workflow for the installer content.
+- Serial installation from downloaded content after the global download phase completes.
+- Persistent installation/checkpoint state and resume behavior.
+- Five successful installation-event reboot checkpoints.
+- Unlimited automatic reboot count; no hard four-reboot ceiling.
+- ASUS/manufacturer package and utility workflow.
+- BIOS/firmware flashing remains excluded from unattended execution.
+
+Compatibility:
+- Windows PowerShell 5.1.

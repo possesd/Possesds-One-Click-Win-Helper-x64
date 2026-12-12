@@ -1,0 +1,433 @@
+
+================================================================
+CURRENT LAV UPDATE — FREE-CODECS BUILD AND D3D11 ADAPTER SELECTION
+Date: 2026-12-04
+================================================================
+
+This entry supersedes the previous LAV follow-up where it describes the current
+installer version and D3D11 adapter behavior.
+
+1. CURRENT LAV BUILD AND UPDATE RULE
+   - The current Free-Codecs listing and the supplied screenshot identify LAV
+     Filters 0.83.0-20 nightly as the requested latest build. The download phase
+     archives the installer linked from that listing in the Desktop package
+     collection; the file itself is hosted by the publisher.
+   - LAV component file versions are checked on every run. Missing, older, or
+     unrecognized x86/x64 core components cause an unattended update to v0.83.0-20.
+     A current or newer build is retained. Every supported x86/x64 Splitter, Audio,
+     and Video component remains selected, with setup restart disabled.
+   - The global content schema is v94.9. Earlier completion markers are invalidated
+     so the latest LAV installer joins the offline collection before installation.
+   - Existing LAV Splitter selections remain untouched. Optional reset_settings
+     setup tasks are suppressed; the script does not write or delete the Splitter
+     registry branch. The installer keeps the existing selected source-filter
+     formats when upgrading.
+   - MVC plug-in archives and the portable 7-Zip extractor remain staged before
+     installation. The MVC DLLs are extracted locally; no install-phase download is
+     needed. Existing non-empty plug-in files are preserved.
+
+2. D3D11 AND AUDIO PREFERENCES
+   - LAV's ILAVVideoSettings interface enumerates the available D3D11 adapters.
+     The script matches them to Windows graphics devices and prioritizes known
+     discrete NVIDIA, Intel Arc, and Radeon RX/Pro adapters. If those are absent,
+     it selects an available AMD/Intel adapter using its reported name and memory.
+     It saves the selected adapter index and device
+     identifier to the machine and current-user settings in both registry views.
+     If enumeration or selection fails, the log records the automatic fallback and
+     the required LAV stage exits as failed rather than claiming the choice worked.
+   - LAV Video preserves the source aspect ratio when reliable, enables every
+     supported output format and selectable hardware codec, selects D3D11, and
+     enables SD/HD/UHD decoding. LAV 0.83 disables YV16 internally, so it cannot
+     remain selected even if written into its settings.
+   - The LAV Audio values match image2, including all five bitstream formats, all
+     listed output sample formats, dithering, automatic A/V sync, PCM fallback,
+     maximum DTS-HD framing and 6.1-to-7.1 expansion. DRC, delay, mono expansion,
+     legacy 5.1 layout and the tray icon remain disabled.
+
+3. REVIEW AND REFERENCES
+   - Reviewed the Free-Codecs listing for the current 0.83.0-20 identity and
+     available file, plus LAV's official settings interface and installer source for
+     adapter enumeration, component IDs, saved settings and restart/task behavior.
+     The script was not run and no PowerShell parser or target-machine test was run.
+   - References: https://www.free-codecs.com/download/lav_filters.htm
+     https://www.free-codecs.com/lav_filters_download.htm
+     https://github.com/Nevcairiel/LAVFilters/blob/0.83/LAVFilters.iss
+     https://github.com/Nevcairiel/LAVFilters/blob/0.83/include/LAVVideoSettings.h
+     https://github.com/Nevcairiel/LAVFilters/blob/0.83/decoder/LAVVideo/LAVVideo.cpp
+     https://github.com/Nevcairiel/LAVFilters/blob/0.83/decoder/LAVAudio/LAVAudio.cpp
+     https://www.7-zip.org/download.html
+
+================================================================
+CURRENT FOLLOW-UP — v94.13 FREE-CODECS RENDERERS, OPENCODEC AND POTPLAYER VIDEO SETTINGS
+Date: 2026-12-04
+================================================================
+
+1. OFFLINE PACKAGE ARCHIVE AND UNATTENDED REGISTRATION
+   - The media download phase resolves the current madVR ZIP, MPC Video Renderer ZIP,
+     and OpenCodec x64 installer from their Free-Codecs download pages. Assets are
+     retained under the Desktop One-Click-Install offline collection before the
+     install phase; the global content schema is now v94.13 so older completion
+     markers cannot bypass the additional downloads.
+   - madVR is extracted into its persistent offline folder and its install.bat is
+     run unattended to register the renderer. No madVR settings are changed and
+     madHcCtrl is not launched as a tray tool.
+   - MPC Video Renderer is extracted into its persistent offline folder and
+     Install_MPCVR_64.cmd is run on supported 64-bit systems. OpenCodec x64 is run
+     with Core Files, OpenCodec Files, FFmpeg Files, and Intel H.264 MVC Decoder
+     selected. The installation result is accepted only after UI Automation confirms
+     all four selections and the required x64 FFmpeg/MVC component files. Setup
+     restart controls remain suppressed.
+   - LAV verification failures no longer skip the remaining media installers. LAV
+     and other required media failures are reported separately and reflected in the
+     final status/exit code after the rest of the media stage has had its attempt.
+
+2. POTPLAYER X64 PREFERENCES FROM THE ATTACHED SCREENSHOTS
+   - After codec and renderer installation, PotPlayer Preferences are automated for
+     the Video, Pixel Shaders, 3D Mode, and Colorspaces pages. The Video page uses
+     the built-in Direct3D 11 renderer, the D3D11 video processor, 32-bit floating
+     point surface format, 10-bit output, the screenshot's synchronization/HDR
+     checkboxes, and the best detected discrete graphics device (falling back to an
+     available onboard device).
+   - The script enables the shown ICC/YCgCo and SMPTE HDR corrections, HDR10+ dynamic
+     mapping, and pre/post-resize shader switches. The 3D page is set to the shown
+     individual SBS output, SBS source, full resolution, automatic format detection,
+     and NVIDIA 3D Vision output when that option exists on the device.
+   - Colorspace controls are set to Auto, full YCbCr/RGB ranges, multithreaded and
+     high-quality conversion, and hardware color controls. The screenshot's SDR
+     luminance and 50% brightness/contrast/saturation/hue values are also applied.
+     Hardware-dependent or unavailable controls are skipped only where marked
+     optional; required settings that cannot be confirmed are reported as failures.
+
+3. REVIEW AND LIMITS
+   - Reviewed the Free-Codecs current listings for madVR, MPC Video Renderer, and
+     OpenCodec, and compared the requested values with the attached PotPlayer pages.
+     The PowerShell script was reviewed statically only; no package was downloaded,
+     installed or run, and no PowerShell parser or target-machine test was performed.
+   - References: https://www.free-codecs.com/madvr_download.htm
+     https://www.free-codecs.com/mpc_video_renderer_download.htm
+     https://www.free-codecs.com/opencodec-for-potplayer_download.htm
+     https://www.free-codecs.com/guides/a_step-by-step_guide_on_how_to_use_mpc_video_renderer.htm
+
+CURRENT FOLLOW-UP — v94.14 INITIAL DOWNLOAD PHASE, SPEAKER FORMAT, AND POTPLAYER AUDIO
+Date: 2026-12-04
+
+1. REQUESTED BEHAVIOR
+   - Keep the Free-Codecs media packages in the first global content-download gate,
+     alongside the detected-device/OEM package archive. Their installers continue
+     to run later in the serial media installation stage, after download reconciliation.
+   - In Control Panel > Hardware and Sound > Sound > Playback, apply each playback
+     endpoint whose name begins with “Speakers” to the highest format exposed by its
+     Advanced > Default Format dropdown. The selection ranks bit depth first and
+     sample rate second. Headphones and other endpoint types are not modified.
+   - Apply the attached PotPlayer x64 Audio page choices during the same preferences
+     automation pass as the existing Video, Pixel Shaders, 3D Mode, and Colorspaces
+     choices.
+
+2. SCRIPT CHANGES
+   - The v94.14 content schema invalidates older global completion markers so the
+     updated initial download stage runs before installation. The media archive call
+     now occurs at the beginning of the global download-only gate, before the ASUS
+     and later manufacturer driver-store/fallback package passes. Actual installs
+     stay in the later serial media stage.
+   - Added classic Sound Control Panel UI automation. For every “Speakers” Playback
+     item, the script opens Properties > Advanced, reads the enumerated Default
+     Format options, and selects the option with the greatest bit depth and then the
+     greatest sample rate. Endpoint names without “Speakers” are skipped. If no
+     Speakers endpoint exists, the step is not applicable and is logged as skipped.
+   - PotPlayer Audio is configured for Built-in WASAPI Audio Renderer, default
+     pass-through output device, no second renderer, 2.1 Stereo with LFE, 32-bit
+     floating-point format, 192000 Hz, High quality, LPCM output, and the screenshot's
+     resample condition beginning “When sample rate is larger”. The two stereo
+     expansion options are enabled; Normalize matrix, pass-through threshold use,
+     and LFE redirection are disabled; Front/Center/Surround/LFE mixer levels are
+     set to 100. The disabled 640 kbps selector and its value are left untouched.
+   - Existing PotPlayer Video, Pixel Shaders, 3D Mode, and Colorspaces preferences
+     remain in the same automation and Apply/OK transaction.
+
+3. REVIEW AND LIMITS
+   - Confirmed the script now stages all media packages in the initial global
+     download gate and places installation only in the later media stage. Reviewed
+     the audio values against both attached screenshots. This was a static file
+     review only; no download, installation, PowerShell parser, or target-machine
+     test was run.
+   - Windows references: https://learn.microsoft.com/en-us/windows/win32/coreaudio/device-formats
+     https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudioclient-isformatsupported
+
+================================================================
+CURRENT FOLLOW-UP — v94.15 INSTALL.TXT RECONCILIATION AND BEST-EFFORT OEM COVERAGE
+Date: 2026-12-04
+================================================================
+
+1. INSTALL.TXT REVIEW AND RECONCILIATION
+   - Read the user-provided Desktop `install.txt` as reference material. It describes
+     an elevated executable named `possesds-HDR-and-Drivers-Tweak-Tool-x64.exe`, a
+     Desktop archive at `possesds-One-Click-Win-Install`, connected devices during
+     PnP detection, `-Resume`/`-Reset`, and a Windows 10 22H2 through Windows 11 26H2
+     range. The current deliverable remains a PowerShell `.ps1`; no matching `.exe`
+     wrapper is present in the two requested deliverables. Run instructions naming
+     that executable therefore do not apply to this source file.
+   - `install.txt` describes an attended, sequential Setup.msi wizard phase and manual
+     fallback installation. The current script instead uses its unattended,
+     no-restart installer policy. A package without a verified quiet/no-restart path
+     is retained in the offline archive and skipped; it is not launched for a user to
+     click through. Firmware/BIOS packages are also excluded from automatic execution.
+   - Connect target peripherals before the initial PnP inventory begins. This script
+     takes one authoritative PnP inventory at the beginning of each invocation; a
+     peripheral connected only after that scan is not guaranteed to enter that run's
+     package lookup.
+   - The script's verified product scope remains Windows 11. The broader Windows 10
+     22H2–Windows 11 26H2 range written in `install.txt` was not established by this
+     source review. The run still depends on Windows exposing each device in its PnP
+     inventory.
+
+2. BROADER SYSTEM-OEM SOURCE ROUTING AND SAFETY
+   - Added canonical system manufacturer matching and official support entry points
+     for Acer (including Gateway/eMachines), Microsoft Surface, Samsung, HUAWEI, LG,
+      Panasonic TOUGHBOOK, Dynabook/Toshiba, Fujitsu, Framework, Razer, and ASRock
+      (including the board-model fallback for generic desktops), alongside the
+      existing HP, Lenovo, Dell, ASUS, MSI, and GIGABYTE routes. Added the
+     corresponding OEM signer-name checks for executable packages.
+   - For system-OEM sources, selection now prefers ZIP archives, whose extracted INF
+     must match a live device hardware ID. An EXE/MSI is considered only when its URL
+     contains the detected system model, its Authenticode signature is valid and
+     matches the detected OEM, and the installer independently passes the approved
+     silent/no-restart policy. Generic model-ambiguous setup links are not selected.
+   - Manufacturer portal results are cached per source page for one run, while
+     candidate evaluation remains per PnP device. A shared page lookup therefore no
+     longer suppresses a second same-family device's independent hardware-ID check.
+   - Coverage is best-effort rather than a guarantee for every manufacturer worldwide:
+     official portals can be region-specific, require interactive serial/model search,
+     render downloads dynamically, or expose no direct links to the script's HTML
+     reader. Unknown brands still use mapped component-vendor sources when available;
+     unsupported devices/packages are reported or left for manual review. No third-
+     party driver mirrors were added. Windows Update driver fallback is disabled by
+     the script's persistent policy, so it cannot fill route gaps.
+   - This correction also removes stale runtime log claims that Windows Update would
+     cover ASUS catalog gaps and that every Windows 11 PC necessarily has a usable
+     manufacturer route. The script now reports the mapped-route and source limits.
+
+3. VALIDATION AND PRIMARY SUPPORT REFERENCES
+   - Bumped the global content schema to v94.15 so a previous download-complete marker
+     cannot skip the broadened OEM lookup. Reviewed the source statically and parsed
+     the full PowerShell file: zero parser errors and no duplicate function names.
+     The setup script was not executed and no real hardware, regional portal, download,
+     installer, or target-machine behavior was tested.
+   - Official route references checked: Acer Drivers and Manuals
+     (https://www.acer.com/us-en/support/drivers-and-manuals); Microsoft Surface drivers
+     (https://support.microsoft.com/en-us/surface/drivers-firmware/download-drivers-and-firmware-for-surface);
+     Samsung Manuals and Software (https://www.samsung.com/us/support/downloads/);
+     HUAWEI driver list (https://consumer.huawei.com/en/support/driver-list/); LG
+     software and drivers (https://www.lg.com/html/support/software-drivers.html);
+     Panasonic TOUGHBOOK drivers (https://global-pc-support.connect.panasonic.com/driver);
+     Dynabook drivers (https://support.dynabook.com/support/driversResults); Fujitsu
+      downloads (https://support.ts.fujitsu.com/download); Framework driver bundle index
+      (https://knowledgebase.frame.work/en-us/bios-and-drivers-downloads-rJ3PaCexh);
+      Razer support (https://mysupport.razer.com/app/answers/list); ASRock Drivers
+      (https://www.asrock.com/support/index.asp?cat=Drivers).
+
+
+CURRENT FOLLOW-UP — v94.16 INSTALLATION GATE FIX AND OVERWRITE SUPPORT
+Date: 2026-12-07
+
+1. LOG-BASED INSTALL FAILURE FIX
+   - Reviewed the supplied PowerShell run log. On both attempts, the required LAV Filters URL returned HTTP 404. Global download reconciliation therefore failed with exit code 3 and correctly blocked every installer from launching. This explains why files were fetched but nothing was installed.
+   - Replaced the expired hard-coded nightly URL with live resolution from the Free-Codecs LAV Filters download listing (https://www.free-codecs.com/lav_filters_download.htm). The script prefers the current nightly installer and falls back to the current stable installer when no nightly link is exposed. It archives the resolved installer in the existing offline media collection.
+   - LAV component checks now use the resolved Free-Codecs installer version, with the installer's own version resource as a fallback, instead of requiring the removed 0.83.0-20 build. Older LAV components are updated to the source version selected for that run.
+   - Bumped the global content catalog schema to v94.16, so a v94.15 download marker cannot authorize installation without reconciling the revised LAV source.
+
+2. -OVERWRITE IN-PLACE REPLAY
+   - Added the optional `-Overwrite` switch. It invalidates the old global completion marker, resolves selected current sources again, and bypasses eligible installed-state, AppCache, and same-run completion skips so applicable approved installers can be replayed over their existing installation. Verified pinned OEM archives are reused. It does not invoke an uninstaller or use a WinGet uninstall/previous-version-removal option.
+   - Retained device applicability checks, OEM signer validation, pinned-payload integrity checks, the global download gate, approved quiet/no-restart installer modes, and restart-violation blocking. Package installers continue to determine their own repair or upgrade behavior.
+   - OpenCodec and LAV setup can be replayed when their components already exist; the LAV MVC plug-in is extracted with overwrite enabled. madVR and MPC Video Renderer files are replaced in their managed folders and their registration commands are rerun. Approved OEM/utility package paths can replay past one-time installed markers.
+   - For FFmpeg, `-Overwrite` reapplies the archived package to the Phreak-Helper-managed folder and updates that PATH entry. Any separate FFmpeg installation is left in place. Microsoft Store applications remain managed by Windows and are not uninstalled.
+
+3. VALIDATION
+   - Parsed the complete PowerShell script with zero syntax errors, 174 unique functions, and the `-Overwrite` parameter present. The script itself was not executed; no installer, driver, download phase, or target-machine operation was run during this edit.
+   - Source checked: Free-Codecs LAV Filters listing (https://www.free-codecs.com/lav_filters_download.htm).
+
+CURRENT FOLLOW-UP — v94.17 CONSOLE-LOG RECONCILIATION AND MEDIA SETTINGS REPAIR
+Date: 2026-12-07
+
+1. FIXES MAPPED TO console-output.txt
+   - The madVR resolver selected the current madVRhdrMeasure ZIP. That archive is the HDR measurement utility and does not contain the renderer's install.bat. The Free-Codecs page separately lists the current madvr_Setup.exe installer (0.92.17.210). The downloader now resolves and archives that installer, runs it silently with /S, checks the registered DirectShow filter in both 32-bit and 64-bit registry views, leaves installer defaults intact, and never launches madHcCtrl or another tray tool.
+   - LAV Filters core components and its MVC add-on were already verified at the current target in the supplied log. The remaining LAV failure came from treating an empty explicit D3D11 adapter list as fatal. Explicit GPU selection is now opportunistic: the script records the documented automatic adapter choice (-1) and only fails the LAV settings pass if required registry writes cannot be verified.
+   - The Windows Sound automation now opens mmsys.cpl on the Playback page. When UI Automation omits the Playback tab element, it continues by inspecting the visible Speakers endpoints, rather than stopping before the device list is checked. Headphones remain excluded.
+   - PotPlayer now opens in a normal, foreground window before the F5 settings shortcut is sent. It retries and waits for the Preferences window before applying the requested Video, Pixel Shader, 3D, Colorspaces, and Audio values.
+   - Replaced the unsupported [uint] PowerShell cast spelling in display-mode calculations with [UInt32], addressing the same run's "Unable to find type [uint]" warning.
+   - The ASUS Intel IPF package in this run was archived but had no verified unattended/no-restart entry point. Its dependent XTU work remains deferred and is reported as a warning rather than a script error; no unknown setup wizard is launched.
+
+2. FINAL-RUN GATE
+   - A missing explicit LAV adapter no longer sets the mandatory LAV failure flag. The final run can still stop when component files, registry settings, renderer registration, or requested PotPlayer settings are actually missing or cannot be confirmed.
+   - The existing restart-violation behavior remains in place. A setup reporting that it restarted Windows still blocks later installer launches.
+
+3. STATIC VALIDATION AND REFERENCES
+   - Parsed the complete source with Windows PowerShell 5.1.26100.1591: zero syntax errors, 175 uniquely named functions, and -Overwrite present. No duplicate function names were found.
+   - The full setup script was not executed. No package installer, driver, download phase, Windows Sound control, or PotPlayer UI was run during this edit; target-machine behavior remains unverified.
+   - Current madVR listing and selected setup filename: https://www.free-codecs.com/madvr_download.htm
+   - Silent /S installation command reference for the X Codec Pack installer: https://xcodecpack.com/changelog/
+
+CURRENT FOLLOW-UP — v94.18 OFFLINE LAV PINNING AND SCREENSHOT ERROR REPAIR
+Date: 2026-12-07
+
+1. LAV OFFLINE PAYLOAD REUSE
+   - Added stable, universal AppCache identities for the LAV core installer and the x86/x64 MVC library archives. The identity does not include the changing Free-Codecs version label or redirect URL.
+   - The initial download phase now checks the saved AppCache record and the Desktop offline folder before resolving Free-Codecs. A verified first copy is reused without requesting the listing or redownloading the LAV libraries. Existing offline copies from earlier script versions are pinned when first encountered.
+   - If a pinned LAV payload is missing or its size/hash changed, the script stops that package path instead of silently fetching a replacement. The install phase follows the pinned archive path and version so it does not report a false missing-installer error when the cache record points to a previously archived file.
+
+2. RUNTIME ERRORS SHOWN IN image1.bmp
+   - PotPlayer Preferences may expose its Video category as a custom control rather than a UI Automation TreeItem. Category selection now tries all named accessible controls, selection/invoke patterns, keyboard activation, and a bounded click fallback before declaring it unavailable.
+   - madVR failure output now reports whether the installer was not launched, blocked by the completed download gate, refused by the safety policy, or returned an error, and includes the relevant setup path. This replaces the unhelpful blank exit-code-only message.
+   - madVR now uses a stable offline AppCache identity as well, preserving the first setup and its resolved version/URI across repeated runs.
+
+3. VALIDATION
+   - Parsed with Windows PowerShell 5.1.26100.1591: zero syntax errors, 176 uniquely named functions, and no duplicate function names. The full helper was not executed; no package installer or download phase was launched.
+
+CURRENT FOLLOW-UP — v94.19 MADVR ARCHIVE INSTALL, POTPLAYER SETTINGS AND HDR VERIFICATION
+Date: 2026-12-07
+
+1. FIXES FROM THE NEW console-output.txt RUN
+   - The cached Free-Codecs file named madvr_Setup-Free-Codecs-current.exe is a ZIP archive, not a PE executable. The script now validates both PE and archive contents before choosing an install path. A recognized renderer archive is retained in the offline Desktop collection, extracted to the existing “Installed madVR (default settings)” folder, and installed under Program Files\madVR by registering its x64 and x86 DirectShow filters. It does not launch madHcCtrl.exe or start a tray utility. A genuine PE installer still follows its silent /S path.
+   - A hash-valid but unrecognized pinned madVR payload fails closed; it is never launched as an executable and does not trigger an automatic replacement download. Existing verified LAV and OpenCodec components remain eligible for reuse.
+
+2. POTPLAYER AND HDR
+   - PotPlayer preference automation now waits up to 20 seconds for the navigation tree and active page controls, refreshes the window handle after category/tab changes, verifies category navigation, and uses the category’s actual tree position as a keyboard fallback. The Audio page is selected through the Audio category before applying the requested audio controls.
+   - After saving and closing Preferences, the script reopens Video > Pixel Shaders and verifies that “HDR10+ dynamic tone mapping” persisted as On. The media stage remains incomplete if that saved-state check fails.
+   - Dolby Vision Extensions registration is reported separately from end-to-end Dolby Vision output. The helper installs/checks the extension package, but it does not claim that package registration can add Dolby Vision support to an incompatible display, driver, decoder or content path, and it will not force an unsupported display mode.
+   - Bumped the global content schema to v94.19 so an earlier completion marker cannot bypass the revised media payload checks.
+
+3. VALIDATION AND LIMITS
+   - Parsed the complete script with Windows PowerShell 5.1: zero syntax errors, 181 function definitions, and no duplicate function names. The full setup script and installers were not run; the target machine’s post-run installation and saved PotPlayer settings still require confirmation from a new execution log.
+   - Current run evidence: the supplied log already shows LAV Filters components, OpenCodec components and the Dolby Vision Extensions AppX package registered; its unresolved errors are the ZIP mislabeled as an executable and PotPlayer settings not being confirmed by the earlier UI automation.
+
+CURRENT FOLLOW-UP — v94.20 UPDATED CONSOLE OUTPUT RECONCILIATION
+Date: 2026-12-07
+
+1. MADVR ARCHIVE INSTALL
+   - Fixed Windows PowerShell 5.1 extraction for the current Free-Codecs madVR payload: when ZIP bytes arrive under an .exe filename, the installer now makes a SHA-256-verified temporary .zip copy, extracts it, and removes the temporary copy. The original pinned Desktop offline file remains unchanged and is not downloaded again.
+
+2. POTPLAYER AND WINDOWS SOUND ACCESSIBILITY
+   - PotPlayer no longer stops just because its owner-drawn navigation and tabs are missing from UI Automation. It can continue when page controls are exposed and uses bounded keyboard fallbacks for category/tab selection; a setting is still reported as applied only when the requested control can be verified.
+   - Windows Sound playback endpoint discovery now accepts selectable UI Automation controls beyond ListItem. If the STAGE 06 baseline has a Speakers endpoint but the Playback page cannot expose it, the script reports the failure instead of claiming that the highest Default Format was set.
+
+3. INSTALL/RESTART EXPECTATIONS FROM THE SUPPLIED LOG
+   - Corrected the startup reconciliation message: verified AppCache/current component state skips repeat installs by default; `-Overwrite` is the explicit in-place replay switch and does not call an uninstaller. The supplied run command omitted `-Overwrite`; the log confirms MPC Video Renderer ran, while LAV Filters, OpenCodec, FFmpeg and Dolby Vision were already present/registered.
+   - Automatic restart remains disabled. The log's pending restart is deferred and requires a manual Windows restart; the script will not reboot the machine.
+
+4. VALIDATION
+   - Bumped the global content catalog schema to v94.20 so prior completion markers cannot authorize the older media reconciliation logic.
+   - Parsed the complete source with Windows PowerShell 5.1.26100.1591: zero syntax errors, 181 function definitions, and no duplicate function names. The installation script was not executed here; package launch, audio endpoint changes, PotPlayer settings and restart behavior still require confirmation from a new target-machine run log.
+
+
+CURRENT FOLLOW-UP — v94.21 PnP DEVICES-ONLY INSTALL MODE
+Date: 2026-12-08
+
+1. NEW SWITCH AND DEVICE SCOPE
+   - Added `-uPNPDevicesInstallOnly`. Example: `Possesds-HDR-Tweak-Tool.ps1 -uPNPDevicesInstallOnly` from an elevated Windows PowerShell session.
+   - “PnP” here means Windows Plug and Play hardware enumeration, not UPnP network discovery. The mode performs the existing single local PnP rescan and captures the present hardware/driver/software baseline. USB devices are included only when connected and enumerated in that scan; their live VID/PID and hardware IDs are used for matching.
+   - The detected computer model and available system serial/service tag are captured for mapped OEM lookup where supported. Component/device candidates must still be safely associated with the captured live PnP baseline before installation. Unmatched devices remain on their current/in-box driver; source coverage remains dependent on mapped OEM/component routes and portal availability.
+
+2. OFFLINE-FIRST DEVICE PACKAGE FLOW
+   - The mode gathers model- and device-associated OEM/component driver packages and supported hardware utilities into the existing Desktop `possesds-One-Click-Win-Install` archive. It applies the global download and integrity/reconciliation gate before any device package installer is launched.
+   - Device-related Microsoft Store utilities are only staged as local AppX/MSIX payloads when WinGet can download them. The mode installs only archived local payloads and does not start online Store installation transactions. Missing or unusable optional Store payloads are skipped.
+   - Supported driver/software installers continue to use the existing serial, silent, no-restart policy and hardware-association checks. BIOS/firmware flashing remains excluded. If a package requires restart, the mode defers it; the user restarts manually and reruns the flag.
+
+3. EXCLUDED WORK AND SIDE EFFECTS
+   - This mode does not download or install media players, codecs, renderers, OpenCodec, FFmpeg, or ThrottleStop; does not alter PotPlayer or speaker formats; and does not run HDR/Dolby Vision/Windows HDR Calibration, display resolution/refresh, GPU preference, or Windows power-plan settings.
+   - It bypasses the full-mode Windows Update policy, restore-point preparation, seven-invocation counter, diagnostic HTTP reporting, startup/resume-task cleanup, and scheduled resume registration. Existing settings or scheduled tasks created by an earlier full-mode run are left as currently configured; this mode does not restore or remove them.
+   - `-Reset` is rejected when combined with this switch so it cannot clear installer state or scheduled tasks. `-Overwrite` remains available for approved in-place package replay.
+   - The PnP-only download marker uses schema `v94.21-pnp-devices-only`, so a full-mode marker cannot authorize the reduced content set.
+
+4. VALIDATION LIMITATION
+   - The source was edited and reviewed statically. This v94.21 change was not parsed by Windows PowerShell 5.1 and the setup/installer workflow was not run; actual OEM source availability, offline Store payload deployment, and target-device driver results still require a target-machine run log.
+
+CURRENT FOLLOW-UP — v94.22 EXPLICIT RUN MODES
+Date: 2026-12-08
+
+1. EXPLICIT MODE SELECTION
+   - Added `-ApplyTweaks` for the full configured workflow: mapped drivers and software, media/codecs, Windows and app settings, supported HDR/display work, audio preferences, power-plan/battery work, and final checks. Existing per-stage safety, hardware, and capability gates remain in effect; the switch selects the full workflow and does not guarantee unsupported vendor/display features.
+   - The previously added `-uPNPDevicesInstallOnly` remains the devices-only workflow: local PnP/hardware baseline, matched driver/device-utility archive, reconciliation, and unattended installation.
+   - Exactly one of these two mode switches is required. Passing neither exits before the script creates state/log files, scans devices, downloads content, changes settings, or schedules tasks. Passing both exits as a mode conflict.
+   - `-Reset` and `-Resume` are rejected with PnP-only mode. The full-mode elevated logon resume task now invokes `-Resume -ApplyTweaks`, so automatic continuation retains explicit full-mode selection.
+   - This intentionally replaces the prior implicit full-mode behavior: an invocation with no mode switch now stops and prints the two supported choices.
+
+2. EXISTING FULL-MODE CAPABILITY BOUNDARIES
+   - Windows HDR and Dolby components remain gated by the capabilities exposed by Windows, the display, driver, and available package source. HDR10+ dynamic metadata and Dolby Vision output are not universally forceable by a global Windows switch.
+   - Resolution selection remains limited to modes enumerated by Windows. The script does not write undocumented NVIDIA/AMD global antialiasing, anisotropic filtering, or power-tuning values where no supported setter exists.
+   - The current Windows Sound routine selects the highest exposed Default Format for playback endpoints named `Speakers`; it leaves headphone endpoints untouched. This records the existing full-mode implementation scope.
+
+3. VALIDATION LIMITATION
+   - Script and changelog were edited and reviewed statically. The script was not parsed or run on Windows, and no driver, codec, HDR, audio, display, power, or resume-task workflow was executed.
+
+
+CURRENT FOLLOW-UP — v94.23 PNP INSTALL QUEUE, VERSION GATE AND REBOOT RESUME
+Date: 2026-12-08
+
+1. MODE RENAME AND SCOPE
+   - Renamed `-uPNPDevicesInstallOnly` to `-uPNPDevicesInstall`. The previous switch name was removed from the script. Exactly one of `-ApplyTweaks` or `-uPNPDevicesInstall` remains required; no mode still exits without starting a workflow.
+   - The PnP mode continues to stop before codecs, media apps, HDR/Dolby, display, audio, power-plan, battery, and other Windows/app setting changes. It can now accept `-Resume` for its own saved installation queue.
+
+2. PROGRAMDATA CHECKPOINT AND OFFLINE RESUME
+   - Added `C:\ProgramData\ROG-G635LW-Installer-v91\PnP-Device-Install-Checkpoint.json`. It records the ASUS package queue, exact manufacturer driver and device-utility URI/version/path/hash entries, current payload path/version/hash, completed payload hashes, failure records, boot marker, and successful-install count.
+   - After a verified download phase, a resume reuses the saved package queues and offline archive when the live PnP device set, queue, downloaded files, download marker, and reconciliation report still match. It does not repeat package-page discovery for those verified driver and device-utility entries; it uses their saved local paths and metadata.
+   - PnP archive filenames now include available version identifiers (and ASUS archive paths also include their hash). Different versions are retained side by side. The install gate skips matching installed driver/software versions that are equal or newer.
+
+3. UNATTENDED INSTALL AND BATCH RESTART
+   - Successful approved MSI/vendor installers, locally deployed AppX/MSIX packages, and hardware-matched INF installs are recorded in ProgramData. ZIP driver packages without a setup wizard can use `pnputil` only when an INF matches a live device and its `DriverVer` can be compared safely with the installed version.
+   - After every five successful payload installs since the last boot (including matched INF installs), the script saves progress, registers a one-shot elevated logon task with `-Resume -uPNPDevicesInstall`, and restarts Windows. The task continues the same offline queue after the next interactive logon. Installer-requested restarts use the same saved continuation path.
+   - Unknown EXEs are never launched with guessed switches. If a package has no verified silent/no-restart command or no safe matching INF, it stays archived, is recorded as unresolved, and the PnP run exits with an incomplete status instead of claiming all files were installed.
+
+4. VALIDATION LIMITATION
+   - The script and changelog were reviewed statically. The PowerShell parser and setup workflow were not run, no package installer was launched, and no restart/task registration was executed. The target system must confirm vendor-specific silent modes, file availability, and actual installed driver versions in its next run log.
+
+
+CURRENT FOLLOW-UP — v94.23 PROGRAMDATA CHECKPOINT PROPERTY REPAIR
+Date: 2026-12-09
+
+1. RUN ERROR FROM THE PROVIDED SCREENSHOT
+   - The global download and reconciliation phase completed, but `Save-PnPInstallPackageQueue` failed while setting `DeviceSetFingerprint` because that property was absent from the in-memory checkpoint object. Other queue fingerprint and download-marker fields were subject to the same failure.
+   - New checkpoints now initialize every queue fingerprint and marker/report field. Existing `v94.23-pnp-device-install` JSON checkpoints are normalized with any missing fields before queue values are assigned, preserving already downloaded packages and install progress.
+   - The checkpoint schema and content-catalog version remain unchanged so the script can repair and continue a checkpoint written by the affected v94.23 build.
+
+2. VALIDATION LIMITATION
+   - Source and changelog were reviewed statically. The script was not run and the PowerShell parser was not invoked; no download, installer, task registration, or reboot was performed here.
+
+
+CURRENT FOLLOW-UP — v94.24 PNP FORCE REPLAY AND RESUME QUEUE REPAIR
+Date: 2026-12-09
+
+1. RESUME LOG FAILURE
+   - The supplied second-run log showed `-Resume -uPNPDevicesInstall` loading the ASUS package queue as one serialized collection wrapper (`value` plus `Count`) instead of the contained package rows. The next archive reconciliation therefore tried to download a package with an empty `DownloadUrl` and stopped before any installers launched.
+   - The PnP queue normalizer now unwraps the legacy collection object before fingerprinting, validation, archive reconciliation, or installation. Rows without a title or valid HTTP(S) URL are rejected with a clear error before any URI-bound download helper runs.
+
+2. `-Force` OFFLINE INSTALL REPLAY
+   - `-Force` is accepted only with `-uPNPDevicesInstall`. It reuses the verified offline archive and bypasses historical AppCache, package-ledger, and resume-row completion skips. It does not enable ApplyTweaks, codecs, HDR/Dolby, resolution, audio, power, or other Windows setting stages.
+   - A force-run ID is checkpointed in ProgramData. Successful payload hashes from that force run suppress duplicate launches after a five-package reboot; the scheduled resume task carries `-Force` so the same replay can continue.
+   - Hardware applicability and downgrade protection remain active. A same-version repair replay is allowed only when the installed component and candidate version/date can be matched safely. Newer installed drivers and uncomparable driver versions remain protected. For matched INF packages, equal `DriverVer` entries may be staged again under `-Force`; a newer installed version remains blocked.
+   - Microsoft documents `pnputil /add-driver ... /install` as subject to Windows driver ranking; it does not provide an `/add-driver /force` option that overrides that ranking. The script therefore does not remove installed driver packages or claim Windows will select a lower-ranked INF. [PnPUtil command syntax](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax).
+
+3. SETUP EXECUTION SCOPE
+   - MSI packages, manufacturer EXEs with an already approved quiet/no-restart command, offline Store packages where local deployment is supported, and hardware-matched INF packages use their corresponding unattended installation path.
+   - A downloaded file is not necessarily an installer: archives, data files, AppX/MSIX packages without an installable offline payload, and EXEs without a verified silent/no-restart command cannot safely be forced through an unattended setup wizard. These remain in the offline folder and are reported as unresolved rather than launched with guessed arguments. The script does not claim every file has a setup wizard.
+
+4. VALIDATION LIMITATION
+   - The script and changelog were reviewed statically. The PowerShell parser, download workflow, and installers were not run; no settings were changed, and no reboot or scheduled task was executed. The next target-machine run should use `-uPNPDevicesInstall -Force` (and `-Resume -uPNPDevicesInstall -Force` only to continue an interrupted force run).
+
+
+CURRENT FOLLOW-UP — v94.25 MICROSOFT STORE CONNECTIVITY AND APP CACHE
+Date: 2026-12-09
+
+1. WINDOWS UPDATE / STORE POLICY SEPARATION
+   - Automatic Windows Update remains suppressed with `NoAutoUpdate=1`, `AUOptions=1`, driver-update exclusion, and the current Windows 11 release pin. The Store's OS-upgrade offer remains disabled with `DisableOSUpgrade=1`.
+   - Removed prior-script values that block public services or point Windows Update at a fake WSUS endpoint: `DisableWindowsUpdateAccess`, `DoNotConnectToWindowsUpdateInternetLocations`, `WUServer`, `WUStatusServer`, `UpdateServiceUrlAlternate`, and `UseWUServer`.
+   - Windows Update, Update Orchestrator, and WaaSMedic services are returned to Manual/on-demand startup and are no longer stopped/disabled by the script. Any matching Windows Update/Update Orchestrator/WaaSMedic scheduled tasks disabled by earlier script versions are re-enabled. The persistent policy task retains the automatic-update policy and Store-compatible service configuration.
+   - Set Microsoft Store `AutoDownload=4` so Store app automatic updates are allowed, and clear local machine/current-user Store-blocking policy remnants (`DisableStoreApps` and `RemoveWindowsStore`). A domain/MDM policy or network restriction can still override local settings.
+
+2. MICROSOFT STORE APP ARCHIVE
+   - The full `-ApplyTweaks` online content-download stage refreshes the WinGet `msstore` source after applying the Store-compatible policy, then attempts to cache GIMP (`9PNSJCLXDZ0V`), Firefox (`9NZVDKPMR9RD`), PotPlayer (`XP8BSBGQW2DKS0`), and Microsoft Web Media Extensions into separate subfolders under `05 Universal Media Playback and Codecs\Microsoft Store Packages`.
+   - Store payload staging is attempted even when the corresponding app is already installed. The later full-mode installation pass retains its existing installed-app check and otherwise prefers local AppX/MSIX payload deployment, then the signed-in Store transaction.
+   - `-uPNPDevicesInstall` remains device-only and does not enter this codec/media Store stage or apply Windows settings.
+
+3. OFFLINE LICENSE / VALIDATION LIMITS
+   - Store caching uses WinGet `download --source msstore --skip-license`; the cache can contain package/dependency files without an offline license. Account/Store authorization may be needed for installation/use, and failed online cache attempts remain logged as optional Store failures rather than proof that the payload was archived.
+   - The supplied `MSSTORE-Update-Enable-Fix.txt` was empty (0 bytes). This entry records the repair implemented from the request and Microsoft policy documentation; it does not claim the supplied note contained those instructions.
+   - Code and changelog were reconciled statically. PowerShell parsing, Store network access, package download/installation, registry writes, services, tasks, and target-system Store behavior were not executed here.
