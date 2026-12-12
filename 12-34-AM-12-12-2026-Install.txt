@@ -17,13 +17,15 @@ Thanks for choosing Possesds-One-Click-Win-Helper-x64.exe - ONLINE SELF BUILDING
     /__/ /
     \__\/ 
 
+$HOME\Downloads\\12-47-PM-12-12-2026-Possesds-HDR-Tweak-Tool-x64.exe /?
+$HOME\Downloads\\Possesds-Offline-Cache-Installer-x64.exe /?
 
 Cd $HOME\Desktop
 Unblock-File $HOME\Downloads\Possesds-One-Click-Win-Helper-x64.exe
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
-$HOME\Downloads\.\Possesds-One-Click-Win-Helper-x64.exe -uPNPDevicesInstall
-$HOME\Downloads\.\Possesds-One-Click-Win-Helper-x64.exe -Resume -uPNPDevicesInstall
-$HOME\Downloads\.\Possesds-One-Click-Win-Helper-x64.exe -Reset
+$HOME\Downloads\\Possesds-One-Click-Win-Helper-x64.exe -uPNPDevicesInstall
+$HOME\Downloads\\Possesds-One-Click-Win-Helper-x64.exe -Resume -uPNPDevicesInstall
+$HOME\Downloads\\Possesds-One-Click-Win-Helper-x64.exe -Reset
 
 $HOME\Downloads\.\Possesds-Offline-Cache-Installer-x64.exe
 
